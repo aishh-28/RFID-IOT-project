@@ -1,0 +1,9 @@
+\contentsline {figure}{\numberline {1}{\ignorespaces System architecture diagram}}{14}{figure.caption.7}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Hardware block diagram (a common ground joins the Arduino and the external servo supply)}}{14}{figure.caption.8}%
+\contentsline {figure}{\numberline {3}{\ignorespaces System workflow diagram}}{20}{figure.caption.14}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Access validation flowchart}}{21}{figure.caption.15}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Use case diagram}}{22}{figure.caption.16}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Level 0 data flow diagram (context diagram)}}{22}{figure.caption.17}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Level 1 data flow diagram}}{23}{figure.caption.18}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Entity relationship diagram. The link is logical (matching on \texttt {uid}); it is not a foreign key, so scans of unregistered cards can still be logged.}}{23}{figure.caption.19}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Sequence diagram of an RFID access attempt}}{24}{figure.caption.20}%
