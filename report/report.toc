@@ -1,0 +1,71 @@
+\contentsline {chapter}{\numberline {1}Heading}{1}{chapter.1}%
+\contentsline {chapter}{\numberline {2}Abstract}{2}{chapter.2}%
+\contentsline {chapter}{\numberline {3}Literature Review}{4}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Traditional Physical Access Control Systems}{4}{section.3.1}%
+\contentsline {section}{\numberline {3.2}RFID-Based Identification Systems}{4}{section.3.2}%
+\contentsline {section}{\numberline {3.3}RFID-Based Door Locking Systems}{5}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Arduino-Based Automation Systems}{5}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Embedded Systems and IoT-Based Security Applications}{5}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Web-Based Access Control Systems and Centralized Database Management}{6}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Real-Time Event Monitoring}{6}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Serial Communication Between Microcontrollers and Computers}{6}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Comparative Literature Table}{6}{section.3.9}%
+\contentsline {section}{\numberline {3.10}How the Proposed Project Builds on Existing Approaches}{10}{section.3.10}%
+\contentsline {chapter}{\numberline {4}Research Gap}{11}{chapter.4}%
+\contentsline {section}{\numberline {4.1}How the Proposed System Addresses These Limitations}{12}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Scope and Limits of the Claim}{12}{section.4.2}%
+\contentsline {chapter}{\numberline {5}Objectives}{14}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Primary Objective}{14}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Secondary Objectives}{14}{section.5.2}%
+\contentsline {chapter}{\numberline {6}Proposed Methodology}{16}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Requirement Analysis}{16}{section.6.1}%
+\contentsline {subsection}{\numberline {6.1.1}Hardware Requirements}{16}{subsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.1.2}Software Requirements}{16}{subsection.6.1.2}%
+\contentsline {subsection}{\numberline {6.1.3}Functional Requirements}{16}{subsection.6.1.3}%
+\contentsline {subsection}{\numberline {6.1.4}Non-Functional Requirements}{18}{subsection.6.1.4}%
+\contentsline {section}{\numberline {6.2}System Design}{18}{section.6.2}%
+\contentsline {section}{\numberline {6.3}RFID Identification}{18}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Serial Communication}{20}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Protocol}{20}{subsection.6.4.1}%
+\contentsline {subsection}{\numberline {6.4.2}Parsing, Timeouts and Disconnection}{20}{subsection.6.4.2}%
+\contentsline {section}{\numberline {6.5}Access Validation}{21}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Gate Automation}{21}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Database Management}{22}{section.6.7}%
+\contentsline {section}{\numberline {6.8}Web Dashboard}{23}{section.6.8}%
+\contentsline {section}{\numberline {6.9}Real-Time Communication}{23}{section.6.9}%
+\contentsline {section}{\numberline {6.10}Testing}{24}{section.6.10}%
+\contentsline {section}{\numberline {6.11}System Diagrams}{25}{section.6.11}%
+\contentsline {chapter}{\numberline {7}Modules}{30}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Module 1: Administrator Authentication Module}{30}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Module 2: RFID Card Detection Module}{30}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Module 3: Serial Communication Module}{30}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Module 4: RFID Card Registration Module}{31}{section.7.4}%
+\contentsline {section}{\numberline {7.5}Module 5: Access Permission Management Module}{31}{section.7.5}%
+\contentsline {section}{\numberline {7.6}Module 6: Access Validation Module}{31}{section.7.6}%
+\contentsline {section}{\numberline {7.7}Module 7: Automated Gate Control Module}{32}{section.7.7}%
+\contentsline {section}{\numberline {7.8}Module 8: Database Management Module}{32}{section.7.8}%
+\contentsline {section}{\numberline {7.9}Module 9: Access Logging and Monitoring Module}{32}{section.7.9}%
+\contentsline {section}{\numberline {7.10}Module 10: Web Dashboard Module}{32}{section.7.10}%
+\contentsline {section}{\numberline {7.11}Module 11: Real-Time Notification Module}{33}{section.7.11}%
+\contentsline {section}{\numberline {7.12}Module 12: Error Handling and Device Monitoring Module}{33}{section.7.12}%
+\contentsline {chapter}{\numberline {8}Implementations}{34}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Hardware Implementation}{34}{section.8.1}%
+\contentsline {subsection}{\numberline {8.1.1}Arduino Uno Configuration}{34}{subsection.8.1.1}%
+\contentsline {subsection}{\numberline {8.1.2}MFRC522 Interfacing and SPI}{34}{subsection.8.1.2}%
+\contentsline {paragraph}{Voltage and logic levels.}{34}{paragraph*.25}%
+\contentsline {subsection}{\numberline {8.1.3}Servo, LED and Buzzer Connections}{35}{subsection.8.1.3}%
+\contentsline {paragraph}{Servo power and common ground.}{35}{paragraph*.27}%
+\contentsline {paragraph}{Pin-choice notes.}{36}{paragraph*.28}%
+\contentsline {subsubsection}{Component Layout and Complete Circuit Diagram}{36}{subsubsection*.29}%
+\contentsline {section}{\numberline {8.2}Arduino Software Implementation}{36}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Backend Implementation}{40}{section.8.3}%
+\contentsline {section}{\numberline {8.4}Project Directory Layout}{42}{section.8.4}%
+\contentsline {chapter}{\numberline {9}Conclusion, Future Scope and References}{43}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Conclusion}{43}{section.9.1}%
+\contentsline {section}{\numberline {9.2}Limitations}{43}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Future Scope}{43}{section.9.3}%
+\contentsline {chapter}{References}{45}{section*.31}%
+\contentsline {chapter}{\numberline {A}Data Sheets of Main Components}{47}{chapter.A}%
+\contentsline {chapter}{\numberline {B}Software Read Me and Public-Domain Software Used}{48}{chapter.B}%
+\contentsline {section}{\numberline {B.1}Read Me Summary}{48}{section.B.1}%
+\contentsline {section}{\numberline {B.2}Public-Domain Software Used}{48}{section.B.2}%

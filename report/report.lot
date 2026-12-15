@@ -1,0 +1,23 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Comparative literature review}}{7}{table.3.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Comparison between typical basic RFID prototypes and the proposed system}}{13}{table.caption.7}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Hardware requirements and component list (proposed quantities)}}{16}{table.caption.8}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Software requirements}}{17}{table.caption.9}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Serial message protocol}}{20}{table.caption.12}%
+\contentsline {table}{\numberline {6.4}{\ignorespaces Table \texttt {cards}}}{22}{table.caption.13}%
+\contentsline {table}{\numberline {6.5}{\ignorespaces Table \texttt {access\_logs}}}{22}{table.caption.14}%
+\contentsline {table}{\numberline {6.6}{\ignorespaces Proposed REST API}}{24}{table.caption.15}%
+\contentsline {table}{\numberline {6.7}{\ignorespaces Sample system test cases (to be filled with observed results)}}{25}{table.caption.16}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.1}{\ignorespaces MFRC522 to Arduino Uno pin mapping}}{34}{table.caption.24}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces Other peripheral connections (proposed)}}{35}{table.caption.26}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Public-domain software, source websites and modules (verify versions and licences before submission)}}{49}{table.caption.33}%
