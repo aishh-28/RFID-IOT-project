@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RFID Smart Gate - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Login -->
+<div id="login-view" class="login-wrap">
+  <form id="login-form" class="card login-card">
+    <h1>RFID Smart Gate</h1>
+    <p class="muted">Administrator login</p>
+    <label>Username <input name="username" autocomplete="username" value="admin" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="btn primary">Log in</button>
+    <p id="login-error" class="error"></p>
+  </form>
+</div>
+
+<!-- Dashboard -->
+<div id="app-view" hidden>
+  <header class="topbar">
+    <h1>RFID Smart Gate</h1>
+    <div class="status">
+      <span class="pill" id="device-pill"><span class="dot"></span><span id="device-text">Arduino: …</span></span>
+      <span class="pill" id="gate-pill"><span class="dot"></span><span id="gate-text">Gate: …</span></span>
+      <button id="logout-btn" class="btn small">Log out</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Manual control -->
+    <section class="card">
+      <h2>Manual gate control</h2>
+      <div class="row">
+        <button id="open-btn" class="btn primary">Open gate</button>
+        <button id="close-btn" class="btn">Close gate</button>
+      </div>
+      <p class="muted small">The gate closes automatically 5 s after opening.</p>
+      <p id="gate-msg" class="error"></p>
+    </section>
+
+    <!-- Register card -->
+    <section class="card">
+      <h2>Register card</h2>
+      <form id="add-form" class="row wrap">
+        <input name="uid" placeholder="UID e.g. A3B2910F" required>
+        <input name="holder_name" placeholder="Holder name" required>
+        <label class="check"><input type="checkbox" name="is_authorized" checked> Authorised</label>
+        <button class="btn primary">Add</button>
+      </form>
+      <p class="muted small">Tip: scan an unknown card, then press <b>Register</b> in the live feed to fill the UID.</p>
+      <p id="add-msg" class="error"></p>
+    </section>
+
+    <!-- Live feed -->
+    <section class="card span2">
+      <h2>Live scans</h2>
+      <table>
+        <thead><tr><th>Time</th><th>UID</th><th>Holder</th><th>Result</th><th>Reason</th><th></th></tr></thead>
+        <tbody id="feed"><tr class="empty"><td colspan="6">Waiting for scans…</td></tr></tbody>
+      </table>
+    </section>
+
+    <!-- Cards -->
+    <section class="card span2">
+      <div class="row between">
+        <h2>Registered cards</h2>
+        <input id="card-search" placeholder="Search UID or name">
+      </div>
+      <table>
+        <thead><tr><th>UID</th><th>Holder</th><th>Access</th><th>Registered</th><th>Actions</th></tr></thead>
+        <tbody id="cards"></tbody>
+      </table>
+    </section>
+
+    <!-- Logs -->
+    <section class="card span2">
+      <h2>Access history</h2>
+      <form id="log-filter" class="row wrap">
+        <select name="status">
+          <option value="">All results</option>
+          <option value="GRANTED">Granted</option>
+          <option value="DENIED">Denied</option>
+        </select>
+        <input name="uid" placeholder="UID or name">
+        <label class="small">From <input type="date" name="from"></label>
+        <label class="small">To <input type="date" name="to"></label>
+        <button class="btn">Filter</button>
+      </form>
+      <table>
+        <thead><tr><th>Time</th><th>UID</th><th>Holder</th><th>Result</th><th>Reason</th></tr></thead>
+        <tbody id="logs"></tbody>
+      </table>
+      <div class="row between">
+        <span id="log-info" class="muted small"></span>
+        <span>
+          <button id="prev-page" class="btn small">‹ Prev</button>
+          <button id="next-page" class="btn small">Next ›</button>
+        </span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
