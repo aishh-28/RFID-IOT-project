@@ -47,8 +47,6 @@ report/           project report (LaTeX)
 | SG90 servo motor | 1 | |
 | Green LED, Red LED | 1 + 1 | |
 | 220 Ω resistors | 2 | for LEDs |
-| 1 kΩ resistors | 4 | voltage dividers for the reader |
-| 2 kΩ resistors | 4 | voltage dividers (or two 1 kΩ in series) |
 | Buzzer (active 5 V) | 1 | a passive buzzer also works, see §3.5 |
 | 470 µF capacitor | 1 | across servo supply |
 | External 5 V supply (1–2 A) | 1 | phone charger + cut USB cable, 4×AA pack, or a breadboard power module |
@@ -65,11 +63,11 @@ report/           project report (LaTeX)
 
 | Arduino Uno pin | Goes to |
 |---|---|
-| **D10** | MFRC522 **SDA (SS)** — through divider |
-| **D13** | MFRC522 **SCK** — through divider |
-| **D11** | MFRC522 **MOSI** — through divider |
-| **D12** | MFRC522 **MISO** — direct wire |
-| **D9**  | MFRC522 **RST** — through divider |
+| **D10** | MFRC522 **SDA (SS)** |
+| **D13** | MFRC522 **SCK** |
+| **D11** | MFRC522 **MOSI** |
+| **D12** | MFRC522 **MISO** |
+| **D9**  | MFRC522 **RST** |
 | **3.3V** | MFRC522 **3.3V / VCC** (never 5 V!) |
 | **GND** | MFRC522 GND, LED cathodes, buzzer −, servo GND, external supply GND |
 | **D6**  | Servo signal (orange/yellow wire) |
@@ -78,32 +76,29 @@ report/           project report (LaTeX)
 | **D3**  | Buzzer (+) |
 | — | MFRC522 **IRQ**: leave unconnected |
 
-### 3.2 MFRC522 RFID reader (with voltage dividers)
+### 3.2 MFRC522 RFID reader (direct connection, tested)
 
-The MFRC522 runs on **3.3 V**, but the Uno's pins output **5 V**. As your report explains, the 4
-signals *going into* the reader (SDA, SCK, MOSI, RST) should be reduced to ≈3.3 V with a resistor
-divider. Build this for **each** of the four:
+The MFRC522 is powered from **3.3 V**. In this build all six signal/power pins are wired
+**directly** to the Uno, with **no voltage dividers or level shifter**. This exact wiring was tested
+with a plain UID-reading sketch and the reader worked correctly.
 
-```
-Arduino pin ──[ 1 kΩ ]──┬────────► MFRC522 pin
-                        │
-                     [ 2 kΩ ]
-                        │
-                       GND          5 V × 2k/(1k+2k) ≈ 3.3 V
-```
+| Arduino | MFRC522 |
+|---|---|
+| D10 | SDA (SS) |
+| D13 | SCK |
+| D11 | MOSI |
+| D12 | MISO |
+| D9  | RST |
+| 3.3V | 3.3V (VCC) |
+| GND | GND |
+| – | IRQ: not connected |
 
-| Arduino | via divider? | MFRC522 |
-|---|---|---|
-| D10 | yes (1k + 2k) | SDA |
-| D13 | yes (1k + 2k) | SCK |
-| D11 | yes (1k + 2k) | MOSI |
-| D9  | yes (1k + 2k) | RST |
-| D12 | **no**, direct wire | MISO (reader → Arduino; 3.3 V is read as HIGH) |
-| 3.3V | direct | 3.3V |
-| GND | direct | GND |
-
-> If you have no 2 kΩ resistors, put two 1 kΩ in series. Many hobby builds wire the reader directly
-> without dividers and it usually works, but that is outside the chip's rating. Use the dividers if you can.
+> **Note:** the Uno drives SDA, SCK, MOSI and RST at 5 V, which is above the MFRC522's rated 3.3 V
+> logic level. Many hobby builds run this way and it works, as it did here, but it is outside the chip's
+> specification and could shorten the module's life. If you want to be safe later, add a 1 kΩ + 2 kΩ
+> divider on those four lines (Uno pin → 1 kΩ → reader pin, with 2 kΩ from the reader pin to GND).
+> MISO needs nothing because it is an output of the reader at 3.3 V, which the Uno reads as HIGH.
+> The firmware does not change either way.
 
 ### 3.3 SG90 servo (gate)
 
@@ -141,15 +136,11 @@ D3 ──── (+) Buzzer (−) ──── GND
 ```
                               ARDUINO UNO
                        ┌──────────────────────┐
-  Buzzer (+) ◄─────────┤ D3              D10  ├──[1k]─┬──► MFRC522 SDA
-  Green LED ◄──[220Ω]──┤ D4                   │      [2k]─GND
-  Red LED   ◄──[220Ω]──┤ D5              D13  ├──[1k]─┬──► MFRC522 SCK
-  Servo signal ◄───────┤ D6                   │      [2k]─GND
-                       │                 D11  ├──[1k]─┬──► MFRC522 MOSI
-                       │                      │      [2k]─GND
-                       │                 D9   ├──[1k]─┬──► MFRC522 RST
-                       │                      │      [2k]─GND
-                       │                 D12  ├◄────────── MFRC522 MISO (direct)
+  Buzzer (+) ◄─────────┤ D3              D10  ├──────────► MFRC522 SDA
+  Green LED ◄──[220Ω]──┤ D4              D13  ├──────────► MFRC522 SCK
+  Red LED   ◄──[220Ω]──┤ D5              D11  ├──────────► MFRC522 MOSI
+  Servo signal ◄───────┤ D6              D12  ├◄────────── MFRC522 MISO
+                       │                 D9   ├──────────► MFRC522 RST
                        │                 3.3V ├──────────► MFRC522 3.3V
   GND rail ◄───────────┤ GND             GND  ├──────────► MFRC522 GND
                        └──────────┬───────────┘
@@ -292,7 +283,7 @@ while the server is stopped.
 
 | Problem | Fix |
 |---|---|
-| `MFRC522 version 0x0 / 0xFF`, cards never read | Check SDA→D10, SCK→D13, MOSI→D11, MISO→D12, RST→D9, VCC on **3.3V**, GND. Check the divider resistors' values and that the module's header pins are soldered. |
+| `MFRC522 version 0x0 / 0xFF`, cards never read | Check SDA→D10, SCK→D13, MOSI→D11, MISO→D12, RST→D9, VCC on **3.3V**, GND. Check that the module's header pins are soldered and the jumper wires make good contact. |
 | Upload fails "port busy / access denied" | Stop the Node server (`Ctrl+C`) and close other Serial Monitors, then upload. |
 | Server says `Cannot open COMx ... Access denied` | The Arduino IDE Serial Monitor is open. Close it. |
 | Server says `No Arduino found` | Run `npm run ports`, set `SERIAL_PATH=COMx` in `.env`. Install the CH340 driver for clone boards. |

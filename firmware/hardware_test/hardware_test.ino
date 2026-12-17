@@ -9,7 +9,8 @@
  * Then tap any card/tag: its UID is printed, green LED blinks and the servo
  * opens for 2 s. Write the UIDs down - you will register them in the dashboard.
  *
- * Same pins as gate.ino.
+ * Same pins as gate.ino. The MFRC522 is wired directly (no voltage dividers):
+ *   SDA->D10  SCK->D13  MOSI->D11  MISO->D12  RST->D9  3.3V->3.3V  GND->GND  IRQ->unconnected
  */
 
 #include <SPI.h>

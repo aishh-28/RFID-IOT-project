@@ -21,6 +21,8 @@
  * Wiring (see README.md):
  *   MFRC522  SDA->D10  SCK->D13  MOSI->D11  MISO->D12  RST->D9  3.3V->3.3V  GND->GND
  *   Servo signal->D6   Green LED->D4   Red LED->D5   Buzzer->D3
+ *   The MFRC522 is wired DIRECTLY to the Uno (no voltage dividers) - this
+ *   wiring was tested and works; see README section 3.2 for the note on 5 V logic.
  *
  * Library needed: "MFRC522" by GithubCommunity (miguelbalboa)  -> Library Manager
  */
