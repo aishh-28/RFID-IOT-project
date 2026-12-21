@@ -4,6 +4,8 @@ let token = sessionStorage.getItem('token');
 let socket = null;
 let logPage = 1;
 let logTotal = 0;
+let deviceWasUp = null;
+let registering = false;      // waiting for a card to fill the UID field
 const LOG_LIMIT = 20;
 
 // ---------- helpers ----------
@@ -56,20 +58,34 @@ $('#logout-btn').addEventListener('click', logout);
 function showDevice(d) {
   const pill = $('#device-pill');
   pill.className = 'pill ' + (d.connected ? 'on' : 'off');
-  $('#device-text').textContent = d.connected ? `Arduino: connected (${d.port})` : 'Arduino: disconnected';
+  $('#device-text').textContent = d.connected ? `ESP32: connected${d.ip ? ` (${d.ip})` : ''}` : 'ESP32: disconnected';
   $('#open-btn').disabled = $('#close-btn').disabled = !d.connected;
+  if (!d.connected) showGate('UNKNOWN');
+  if (deviceWasUp !== null && deviceWasUp !== !!d.connected) toast(d.connected ? 'ESP32 connected' : 'ESP32 disconnected', d.connected ? 'ok' : 'bad');
+  deviceWasUp = !!d.connected;
 }
 function showGate(state) {
   const pill = $('#gate-pill');
-  pill.className = 'pill ' + (state === 'OPEN' ? 'open' : 'on');
-  $('#gate-text').textContent = `Gate: ${state === 'OPEN' ? 'open' : 'closed'}`;
+  pill.className = 'pill ' + (state === 'OPEN' ? 'open' : state === 'CLOSED' ? 'on' : 'off');
+  $('#gate-text').textContent = `Gate: ${state === 'OPEN' ? 'open' : state === 'CLOSED' ? 'closed' : 'unknown'}`;
+}
+
+// ---------- toast notifications ----------
+function toast(text, kind = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = text;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 4000);
 }
 
 // ---------- manual gate ----------
 async function gate(action) {
   $('#gate-msg').textContent = '';
-  try { await api('POST', `/api/gate/${action}`); }
-  catch (err) { $('#gate-msg').textContent = err.message; }
+  try {
+    const r = await api('POST', `/api/gate/${action}`);
+    toast(`Gate ${r.gate === 'OPEN' ? 'opened' : 'closed'} (confirmed by ESP32)`, 'info');
+  } catch (err) { $('#gate-msg').textContent = err.message; }
 }
 $('#open-btn').addEventListener('click', () => gate('open'));
 $('#close-btn').addEventListener('click', () => gate('close'));
@@ -91,6 +107,29 @@ function addFeedRow(s) {
   tb.prepend(tr);
   while (tb.children.length > 10) tb.lastElementChild.remove();
 }
+// Registration mode: the next unregistered card that is tapped fills the UID field.
+function setRegistering(on) {
+  registering = on;
+  $('#reg-banner').hidden = !on;
+  $('#scan-reg-btn').textContent = on ? 'Cancel' : 'Scan card to fill UID';
+}
+$('#scan-reg-btn').addEventListener('click', () => setRegistering(!registering));
+
+function onScan(s) {
+  addFeedRow(s);
+  if (logPage === 1) loadLogs();
+  if (s.uid === 'MANUAL') return;
+  if (s.status === 'GRANTED') toast(`Access granted: ${s.holder || s.uid}`, 'ok');
+  else toast(`Access denied: ${s.holder ? s.holder + ' - ' : ''}${s.reason} (${s.uid})`, 'bad');
+  if (registering && s.reason === 'Unregistered card') {
+    const form = $('#add-form');
+    form.uid.value = s.uid;
+    form.holder_name.focus();
+    setRegistering(false);
+    toast(`Card ${s.uid} read - enter a name and press Add`, 'info');
+  }
+}
+
 $('#feed').addEventListener('click', e => {
   const uid = e.target.dataset.reg;
   if (!uid) return;
@@ -151,6 +190,7 @@ $('#add-form').addEventListener('submit', async e => {
     });
     msg.className = 'ok-msg';
     msg.textContent = `Registered ${c.uid} for ${c.holder_name}`;
+    setRegistering(false);
     f.uid.value = ''; f.holder_name.value = ''; f.is_authorized.checked = true;
   } catch (err) { msg.textContent = err.message; }
 });
@@ -201,7 +241,7 @@ async function start() {
   socket.on('connect_error', err => { if (err.message === 'unauthorized') logout(); });
   socket.on('device', showDevice);
   socket.on('gate', g => showGate(g.state));
-  socket.on('scan', s => { addFeedRow(s); if (logPage === 1) loadLogs(); });
+  socket.on('scan', onScan);
   socket.on('cards_changed', loadCards);
   socket.on('disconnect', () => showDevice({ connected: false }));
 }

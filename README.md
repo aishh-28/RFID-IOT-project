@@ -1,337 +1,319 @@
 # IoT-Based Smart Access Control System with Real-Time Monitoring
 
-An RFID smart gate. An **Arduino Uno** reads a card with an **MFRC522** reader and sends the
-card's UID over the USB cable to a **Node.js** server on your laptop. The server checks the UID
-in a **SQLite** database and replies `ALLOW` or `DENY`. The Arduino then opens the **SG90 servo**
-gate (or keeps it closed) and shows the result with LEDs and a buzzer. A **web dashboard** is used
-to register cards, grant or revoke access, view the logs, watch scans live and open or close the gate.
+An RFID smart gate. An **ESP32** reads a card with an **MFRC522 (RC522)** reader and sends the card's
+UID over **Wi-Fi** to a **Node.js** server running on your laptop. The server checks the UID in a
+**SQLite** database and answers `ALLOW` or `DENY`. The ESP32 then opens the **SG90 servo** gate (or keeps
+it closed). A **web dashboard** is used to register cards, grant or revoke access, view the logs, watch
+scans live and open or close the gate.
 
 ```
-RFID card → MFRC522 → Arduino Uno ──USB serial──► Node.js server ⇄ SQLite (gate.db)
-                          ▲                             │
-                          └──── ALLOW / DENY ◄──────────┘──► Web dashboard (Socket.IO live)
-                     servo + LEDs + buzzer
+RFID card → MFRC522 → ESP32 ──Wi-Fi WebSocket (/device)──► Node.js server ⇄ SQLite (gate.db)
+                        ▲                                       │
+                        └────── ALLOW / DENY / OPEN / CLOSE ◄───┘──► Web dashboard (REST + Socket.IO)
+                   servo (GPIO13)
 ```
 
-No UIDs are stored on the Arduino. If the laptop does not answer within 3 seconds, the gate
-**stays closed** (fail-secure).
+No UIDs are stored on the ESP32. If the server cannot be reached, or does not answer within 3 seconds,
+the gate **stays closed** (fail-secure). The laptop is no longer a USB serial bridge: it is only the
+server on the same Wi-Fi network.
+
+> The old Arduino Uno + USB-serial version is kept for reference in `legacy_uno_serial/`
+> (the project report still describes that version).
 
 ---
 
-## 1. Project files
+## 1. What changed from the Arduino Uno version
+
+| Area | Before | Now |
+|---|---|---|
+| Microcontroller | Arduino Uno (5 V) | **ESP32 DevKit** (3.3 V logic, Wi-Fi) |
+| Link to backend | USB serial, `serialport` | **WebSocket over Wi-Fi** (`ws`), path `/device` |
+| Device authentication | none (cable) | **`DEVICE_TOKEN`** secret sent on connect |
+| Gate state | assumed | **reported by the ESP32** (acknowledged); *unknown* when offline |
+| Manual open/close | fire and forget | succeeds only when the ESP32 **confirms** it (else error 504) |
+| Gate timing | `millis()` on Uno, 5 s | `millis()` on ESP32, **3 s**, never blocks the network loop |
+| Server address | `127.0.0.1` | `0.0.0.0` (so the ESP32 can reach it) |
+| Dashboard | Arduino status | ESP32 status + IP, toasts, "scan card to fill UID", mobile layout |
+
+Unchanged: the SQLite schema, the REST API for cards and logs, the admin login, the card/log pages.
+
+---
+
+## 2. Project files
 
 ```
 firmware/
-  hardware_test/hardware_test.ino   ← upload FIRST to check your wiring
-  gate/gate.ino                     ← the real firmware
+  esp32_hardware_test/esp32_hardware_test.ino   ← upload FIRST (your tested sketch)
+  esp32_gate/
+    esp32_gate.ino        the real firmware
+    config.example.h      copy to config.h: Wi-Fi, server IP, device token
+    feedback.h            optional LEDs / buzzer / LCD (disabled for now)
 server/
-  index.js        Express + Socket.IO + serial link + access validation
+  index.js        Express + Socket.IO + ESP32 WebSocket + access validation
   db.js           SQLite schema and queries
   auth.js         admin login (scrypt password hash, session tokens)
-  hash-password.js, list-ports.js   helper scripts
+  fake-esp32.js   software simulation of the ESP32 (for testing without hardware)
+  gen-device-token.js, hash-password.js   helper scripts
+  tests/e2e.test.js   automated end-to-end test (uses the simulated ESP32)
 public/           dashboard (index.html, style.css, app.js)
-.env.example      settings template → copy to .env
-package.json
+.env.example      server settings template → copy to .env
+legacy_uno_serial/  old Arduino Uno + serial version (reference only)
 report/           project report (LaTeX)
 ```
 
 ---
 
-## 2. Components
+## 3. Components
 
 | Component | Qty | Notes |
 |---|---|---|
-| Arduino Uno R3 + USB A–B cable | 1 | |
-| MFRC522 RFID reader module (13.56 MHz) | 1 | **3.3 V device** |
-| RFID cards / key-fob tags | 2 + 2 | usually come with the reader |
-| SG90 servo motor | 1 | |
-| Green LED, Red LED | 1 + 1 | |
-| 220 Ω resistors | 2 | for LEDs |
-| Buzzer (active 5 V) | 1 | a passive buzzer also works, see §3.5 |
-| 470 µF capacitor | 1 | across servo supply |
-| External 5 V supply (1–2 A) | 1 | phone charger + cut USB cable, 4×AA pack, or a breadboard power module |
-| Breadboard + jumper wires | 1 + ~30 | |
-| Laptop with Node.js | 1 | |
+| ESP32 DevKit + USB cable | 1 | 3.3 V logic |
+| MFRC522 (RC522) RFID reader, 13.56 MHz | 1 | **3.3 V device** |
+| RFID cards / key-fob tags | 2 + 2 | |
+| SG90 servo motor | 1 | needs 5 V |
+| 5 V supply for the servo | 1 | **temporary:** the 5 V pin of an Arduino Uno powered over USB. Later: a proper external 5 V / 1–2 A supply |
+| Breadboard + jumper wires | 1 + ~20 | |
+| Laptop with Node.js, on the same Wi-Fi as the ESP32 | 1 | |
+| *(later)* green LED, red LED, buzzer, LCD | | not connected yet, see §9 |
 
 ---
 
-## 3. Wiring
+## 4. Wiring (confirmed working)
 
-> ⚠️ Unplug the USB cable while you wire. Check every connection before powering up.
+> Unplug USB while wiring and check every connection before powering up.
 
-### 3.1 Pin summary
+### 4.1 RC522 → ESP32
 
-| Arduino Uno pin | Goes to |
+| RC522 pin | ESP32 pin |
 |---|---|
-| **D10** | MFRC522 **SDA (SS)** |
-| **D13** | MFRC522 **SCK** |
-| **D11** | MFRC522 **MOSI** |
-| **D12** | MFRC522 **MISO** |
-| **D9**  | MFRC522 **RST** |
-| **3.3V** | MFRC522 **3.3V / VCC** (never 5 V!) |
-| **GND** | MFRC522 GND, LED cathodes, buzzer −, servo GND, external supply GND |
-| **D6**  | Servo signal (orange/yellow wire) |
-| **D4**  | Green LED (+) through 220 Ω |
-| **D5**  | Red LED (+) through 220 Ω |
-| **D3**  | Buzzer (+) |
-| — | MFRC522 **IRQ**: leave unconnected |
+| SDA / SS | **GPIO 5** (D5) |
+| SCK | **GPIO 18** (D18) |
+| MOSI | **GPIO 23** (D23) |
+| MISO | **GPIO 19** (D19) |
+| RST | **GPIO 22** (D22) |
+| 3.3V | **3V3** |
+| GND | **GND** |
+| IRQ | not connected |
 
-### 3.2 MFRC522 RFID reader (direct connection, tested)
+The RC522 and the ESP32 are both 3.3 V devices, so no voltage divider is needed (unlike the Arduino Uno).
 
-The MFRC522 is powered from **3.3 V**. In this build all six signal/power pins are wired
-**directly** to the Uno, with **no voltage dividers or level shifter**. This exact wiring was tested
-with a plain UID-reading sketch and the reader worked correctly.
-
-| Arduino | MFRC522 |
-|---|---|
-| D10 | SDA (SS) |
-| D13 | SCK |
-| D11 | MOSI |
-| D12 | MISO |
-| D9  | RST |
-| 3.3V | 3.3V (VCC) |
-| GND | GND |
-| – | IRQ: not connected |
-
-> **Note:** the Uno drives SDA, SCK, MOSI and RST at 5 V, which is above the MFRC522's rated 3.3 V
-> logic level. Many hobby builds run this way and it works, as it did here, but it is outside the chip's
-> specification and could shorten the module's life. If you want to be safe later, add a 1 kΩ + 2 kΩ
-> divider on those four lines (Uno pin → 1 kΩ → reader pin, with 2 kΩ from the reader pin to GND).
-> MISO needs nothing because it is an output of the reader at 3.3 V, which the Uno reads as HIGH.
-> The firmware does not change either way.
-
-### 3.3 SG90 servo (gate)
+### 4.2 SG90 servo
 
 | Servo wire | Connect to |
 |---|---|
-| Orange / yellow (signal) | Arduino **D6** |
-| Red (+5 V) | **External 5 V supply +** |
-| Brown / black (GND) | **External supply −** *and* **Arduino GND** |
+| Orange (PWM signal) | ESP32 **GPIO 13** (D13) |
+| Red (VCC) | **5 V**: currently the **Arduino Uno 5V pin** (Uno only used as a power source) |
+| Brown (GND) | **common GND** |
 
-- **Common ground is required.** Join the external supply's GND to the Arduino's GND, or the servo
-  will twitch randomly.
-- Put the **470 µF capacitor** across the servo supply: long leg (+) to 5 V, short leg / stripe (−) to GND.
-- Don't power the servo from the Arduino's 3.3 V pin, ever. The Arduino 5 V pin is only OK for a quick
-  bench test with no load. If the Arduino resets or the reader stops working when the servo moves,
-  you need the external supply.
-
-### 3.4 LEDs
-
-```
-D4 ──[220 Ω]──►|── GND     Green LED  (long leg = + toward resistor, short leg to GND)
-D5 ──[220 Ω]──►|── GND     Red LED
-```
-
-### 3.5 Buzzer
-
-```
-D3 ──── (+) Buzzer (−) ──── GND
-```
-- **Active buzzer** (beeps by itself on 5 V, usually sealed bottom/sticker on top): keep
-  `BUZZER_IS_ACTIVE = true` in both sketches (the default).
-- **Passive buzzer** (open bottom, green PCB visible): set `BUZZER_IS_ACTIVE = false`.
-
-### 3.6 Complete connection diagram
-
-```
-                              ARDUINO UNO
-                       ┌──────────────────────┐
-  Buzzer (+) ◄─────────┤ D3              D10  ├──────────► MFRC522 SDA
-  Green LED ◄──[220Ω]──┤ D4              D13  ├──────────► MFRC522 SCK
-  Red LED   ◄──[220Ω]──┤ D5              D11  ├──────────► MFRC522 MOSI
-  Servo signal ◄───────┤ D6              D12  ├◄────────── MFRC522 MISO
-                       │                 D9   ├──────────► MFRC522 RST
-                       │                 3.3V ├──────────► MFRC522 3.3V
-  GND rail ◄───────────┤ GND             GND  ├──────────► MFRC522 GND
-                       └──────────┬───────────┘
-                                  │ USB cable → laptop (power + serial)
-
-  GND rail: LED short legs, buzzer (−), MFRC522 GND, servo brown, external supply (−)
-
-  External 5 V (+) ──┬──────────► Servo red
-                     ═ 470 µF (+ leg here)
-  External 5 V (−) ──┴──────────► Servo brown ──► GND rail  ← common ground with Arduino
-```
-
-Tip: use the breadboard's two side rails as a **3.3 V rail** (reader only) and a **GND rail**
-(everything). Keep the servo's +5 V on its own separate rail.
+**Common ground is required.** Join the GND of the ESP32, the RC522, the servo supply and the Uno (use a
+GND rail on the breadboard). Without it the servo signal has no reference and the servo twitches.
+The Uno runs no program for this project; it only supplies 5 V. When you replace it with an external
+5 V supply, connect that supply's **+** to the servo red wire and its **−** to the common GND. Do not
+power the servo from the ESP32's 3V3 pin. Adding a 470 µF capacitor across the servo supply helps against
+resets and jitter.
 
 ---
 
-## 4. Upload the Arduino code
+## 5. ESP32 firmware
 
-1. Install **Arduino IDE 2.x** from https://www.arduino.cc/en/software
-2. Install the RFID library: *Tools → Manage Libraries…* → search **MFRC522** → install
-   **"MFRC522" by GithubCommunity** (1.4.x). `SPI` and `Servo` are built in.
-3. Plug in the Arduino. Select *Tools → Board → Arduino Uno* and *Tools → Port → COMx* (the one that
-   says *Arduino Uno*; clones may show as *USB-SERIAL CH340*, so install the CH340 driver if no port appears).
+1. Install **Arduino IDE 2.x** and add ESP32 support: *File → Preferences → Additional boards manager URLs*
+   → `https://espressif.github.io/arduino-esp32/package_esp32_index.json`, then *Tools → Board → Boards Manager* →
+   install **esp32 by Espressif Systems**.
+2. *Tools → Manage Libraries…* → install:
+   - **MFRC522** by GithubCommunity (miguelbalboa)
+   - **ESP32Servo** by Kevin Harrington
+   - **WebSockets** by Markus Sattler (Links2004)
+3. Select *Tools → Board → ESP32 Dev Module* and the correct *Port*.
 
 ### Step A: test the wiring
-4. Open `firmware/hardware_test/hardware_test.ino` → **Upload**.
-5. Open *Tools → Serial Monitor* at **9600 baud**. You should see:
+4. Open `firmware/esp32_hardware_test/esp32_hardware_test.ino` → **Upload**, open Serial Monitor at
+   **115200 baud**. Tap a card: you should see `Card UID: A3 B2 91 0F`, and the servo opens for 3 s.
+   Write down the UIDs.
+
+### Step B: configure and upload the real firmware
+5. In `firmware/esp32_gate/` copy `config.example.h` to **`config.h`** and edit it:
+   ```cpp
+   #define WIFI_SSID      "YourWiFiName"       // 2.4 GHz network
+   #define WIFI_PASSWORD  "YourWiFiPassword"
+   #define SERVER_HOST    "192.168.1.50"       // the laptop's IP address
+   #define SERVER_PORT    3000
+   #define DEVICE_TOKEN   "<same value as DEVICE_TOKEN in the server's .env>"
    ```
-   MFRC522 version register: 0x92   -> OK
-   Green LED... Red LED... Buzzer... Servo 0 -> 90 -> 0...
-   Now tap a card or tag on the reader.
-   Card UID: A3B2910F   type: MIFARE 1KB
+   `config.h` is ignored by git, so your Wi-Fi password and token are not committed.
+6. Open `firmware/esp32_gate/esp32_gate.ino` → **Upload**. Serial Monitor (115200) should show:
    ```
-   Tap each card/tag and **write down the UIDs**. If the version is `0x0` or `0xFF`, the reader is
-   miswired (see §8).
+   RFID reader OK, version 0x92
+   Wi-Fi: connected, IP 192.168.1.37, signal -55 dBm
+   Backend: WebSocket connected, authenticating...
+   Backend: authenticated
+   ```
 
-### Step B: upload the real firmware
-6. Open `firmware/gate/gate.ino` → **Upload**.
-7. Optional check without the server: in Serial Monitor (9600 baud, line ending **"Newline"**) tap a
-   card. You'll see `SCAN:A3B2910F`. Type `ALLOW` within 3 s and the gate opens, then closes after 5 s.
-   Do nothing and you get two beeps plus the red LED (timeout, gate stays closed). `OPEN` / `CLOSE` also work.
-8. **Close the Serial Monitor** (and preferably the Arduino IDE). Only one program can use the COM port,
-   and the Node.js server needs it.
+Behaviour: the gate is closed at start-up; a card is sent as `SCAN:<UID>`; `ALLOW` opens the gate for
+3 s (non-blocking, so network messages keep being processed) and `DENY` keeps it closed; the same card is
+ignored for 1.5 s, and cards are ignored while the gate is open; Wi-Fi and backend reconnect automatically;
+if the backend is offline or silent for 3 s the card is denied.
 
-Settings you can change at the top of `gate.ino`:
-
-| Constant | Default | Meaning |
-|---|---|---|
-| `ANGLE_CLOSED` / `ANGLE_OPEN` | 0 / 90 | servo angles of the gate arm |
-| `OPEN_TIME_MS` | 5000 | auto-close delay |
-| `RESPONSE_TIMEOUT_MS` | 3000 | how long to wait for the server's answer |
-| `REPEAT_GUARD_MS` | 1500 | ignore the same card re-read within this time |
-| `BUZZER_IS_ACTIVE` | true | active vs passive buzzer |
+Settings at the top of `esp32_gate.ino`: `ANGLE_CLOSED/ANGLE_OPEN` (0/90), `OPEN_TIME_MS` (3000),
+`RESPONSE_TIMEOUT_MS` (3000), `REPEAT_GUARD_MS` (1500), `WIFI_RETRY_MS`.
 
 ---
 
-## 5. Run the server and dashboard
+## 6. Server and dashboard
 
 1. Install **Node.js LTS** (v20.12 or newer) from https://nodejs.org
-2. Open a terminal in the project folder and install the packages:
-   ```
-   npm install
-   ```
-3. Create your settings file:
-   ```
-   copy .env.example .env        (Windows)
-   cp .env.example .env          (macOS/Linux)
-   ```
-   - `SERIAL_PATH=auto` finds the Arduino automatically. If it doesn't, run `npm run ports` and put the
-     port in `.env`, e.g. `SERIAL_PATH=COM5`.
-   - **Set your admin password**:
+2. In the project folder: `npm install`
+3. Create the settings file: `cp .env.example .env` (Windows: `copy .env.example .env`), then:
+   - **Device token** (shared secret between server and ESP32):
+     ```
+     npm run device-token
+     ```
+     Paste the printed `DEVICE_TOKEN=...` line into `.env` **and** the same value into `config.h`.
+     The server refuses the ESP32 if the token is missing, shorter than 16 characters or still the example value.
+   - **Admin password**:
      ```
      npm run hash-password -- "MyStrongPassword"
      ```
      Paste the printed `ADMIN_PASSWORD_HASH=...` line into `.env` and delete the `ADMIN_PASSWORD=` line.
-     (If you leave it, the login is `admin` / `admin123`.)
-4. Start the server (Arduino plugged in, Serial Monitor closed):
+     (If you leave it, the login is `admin` / `admin123`, which is only for quick testing.)
+4. Start the server: `npm start`. It prints the laptop's addresses, for example:
    ```
-   npm start
+   [http] Dashboard:  http://localhost:3000
+   [http] ESP32 should connect to: 192.168.1.50 port 3000 (path /device)
+   [device] ESP32 connected from 192.168.1.37
    ```
-   Expected output:
-   ```
-   [http] Dashboard: http://127.0.0.1:3000
-   [serial] Opened COM5 at 9600 baud, waiting for READY...
-   [arduino] RFID reader OK, version 0x92
-   [serial] Arduino ready on COM5
-   ```
-5. Open **http://localhost:3000** in a browser and log in.
+   Use that IP as `SERVER_HOST` in `config.h`.
+5. Open **http://localhost:3000** and log in. The top bar shows **ESP32 connected (IP)** and **Gate open/closed**.
 
-> To open the dashboard from a phone on the same Wi-Fi, set `HOST=0.0.0.0` in `.env`, restart, and open
-> `http://<laptop-IP>:3000` (find the IP with `ipconfig`). Allow Node.js through the Windows firewall when asked.
+> The server listens on `0.0.0.0` so the ESP32 can reach it. Allow Node.js / port 3000 through the laptop
+> firewall when asked (Windows: "Private networks"). Use a strong admin password, and do not expose
+> port 3000 to the internet. The laptop's IP can change; give it a fixed address (DHCP reservation) or
+> update `SERVER_HOST` and re-upload.
 
 ---
 
-## 6. Using the system
+## 7. Using the dashboard
 
-1. **Register a card:** tap a new card on the reader. It is denied, and appears in **Live scans** as
-   *Unregistered card* with a **Register** button. Click it, type the holder's name, then click **Add**.
-   (You can also type the UID by hand.)
-2. **Tap the card again:** green LED, short beep, the gate opens and auto-closes after 5 s. The scan shows
-   live on the dashboard and in **Access history**.
-3. **Revoke / Grant:** click **Revoke** next to a card. The next tap is denied (red LED, long beep) with
-   *Access revoked*. No re-upload of the Arduino code is needed.
-4. **Rename / Delete** cards from the same table. Past log entries are kept.
-5. **Open gate / Close gate** buttons control the gate manually (logged as *Manual open/close*).
-6. **Access history:** filter by result, UID/name and date range.
-7. The top bar shows **Arduino connected/disconnected** and **Gate open/closed** live.
+1. **Register a card:** click **Scan card to fill UID**, tap the new card on the reader. The UID is filled
+   in automatically; type a name and press **Add**. (You can also press **Register** next to an unknown scan
+   in *Live scans*, or type the UID by hand.)
+2. **Tap the card again:** the gate opens, then closes after 3 s. A green notification appears and the scan
+   shows in *Live scans* and *Access history*.
+3. **Revoke / Grant / Rename / Delete** from the card table. A revoked card is denied (*Access revoked*) on
+   the next tap, with no reprogramming. Past log entries are kept after deleting a card.
+4. **Open gate / Close gate** work only while the ESP32 is connected, and report success only after the
+   ESP32 confirms the new state.
+5. **Access history** can be filtered by result, UID / name and date.
+6. Red notifications appear for denied access and for ESP32 disconnects. Tables scroll sideways on phones.
 
-Feedback at the gate:
-
-| Event | Green LED | Red LED | Buzzer | Gate |
-|---|---|---|---|---|
-| Authorised card / manual open | on while open | – | 1 short beep | opens, closes after 5 s |
-| Unregistered or revoked card | – | 1 s | 1 long beep | stays closed |
-| Server not answering (3 s) | – | 1 s | 2 short beeps | stays closed |
-| Power-on | both blink + beep | | | closed |
-
-Data is stored in `gate.db` in the project folder and survives restarts. Back it up by copying that file
-while the server is stopped.
+Data is stored in `gate.db` and survives restarts.
 
 ---
 
-## 7. Test checklist (Table "Sample system test cases" in the report)
+## 8. Testing
+
+### 8.1 Automated (no hardware needed)
+```
+npm test
+```
+Starts the real server with a temporary database and connects a **simulated ESP32** (`server/fake-esp32.js`).
+It checks: login required for admin routes; wrong device token refused; unregistered / registered / revoked /
+malformed cards; UID normalisation; duplicate scans logged once; auto-close; manual open/close confirmed by
+the device; error 504 when the device does not confirm; offline handling (status *unknown*, error 503) and
+reconnection.
+
+### 8.2 Simulated device with the dashboard
+With the server running: `npm run fake-device` (or `npm run fake-device -- A3B2910F` to also scan a UID).
+Use this to try the whole dashboard before the ESP32 is ready.
+
+### 8.3 Checklist with the real hardware (**needs the physical ESP32; not yet verified**)
+
+The firmware could not be compiled or run in the development environment. Please verify these on the board:
 
 | ID | Do this | Expected |
 |---|---|---|
-| T1 | Tap a registered, authorised card | Gate opens, green LED, log GRANTED |
-| T2 | Revoke it, tap again | Stays closed, red LED, log DENIED (Access revoked) |
-| T3 | Tap an unknown card | DENIED (Unregistered card) |
-| T4 | Wait after T1 | Gate closes after 5 s |
-| T5 | Stop the server (Ctrl+C), tap a card | 2 beeps + red LED, gate stays closed |
-| T6 | Unplug USB while the server runs | Dashboard shows *disconnected*; reconnects within ~3 s after re-plugging |
-| T7 | Restart the server | Cards and logs are still there |
-| T8 | Register the same UID twice | Error "already registered" |
+| H1 | Upload the hardware test sketch, tap a card | UID printed, servo opens 3 s |
+| H2 | Upload `esp32_gate`, start the server | Serial: Wi-Fi connected, *authenticated*; dashboard: ESP32 connected |
+| H3 | Tap an unregistered card | Gate stays closed; dashboard: denied, *Unregistered card* |
+| H4 | Register it, tap again | Gate opens, closes after 3 s; *Granted* in the log |
+| H5 | Revoke it, tap again | Stays closed, *Access revoked* |
+| H6 | Hold a card on the reader | Gate opens once, no repeated triggering |
+| H7 | Dashboard **Open gate** / **Close gate** | Gate moves; status follows the ESP32 |
+| H8 | Stop the server (Ctrl+C), tap a card | Gate stays closed; dashboard shows ESP32 disconnected after ~20 s |
+| H9 | Start the server again | ESP32 reconnects by itself within a few seconds |
+| H10 | Switch the Wi-Fi router off and on | ESP32 reconnects to Wi-Fi and the server |
+| H11 | Wrong `DEVICE_TOKEN` in `config.h` | Server log: *Rejected connection*; ESP32 never authenticates |
+| H12 | Move the servo with the Uno 5 V supply | No resets or jitter (add 470 µF if there are) |
 
 ---
 
-## 8. Troubleshooting
+## 9. Adding the LED, buzzer and LCD later
 
-| Problem | Fix |
-|---|---|
-| `MFRC522 version 0x0 / 0xFF`, cards never read | Check SDA→D10, SCK→D13, MOSI→D11, MISO→D12, RST→D9, VCC on **3.3V**, GND. Check that the module's header pins are soldered and the jumper wires make good contact. |
-| Upload fails "port busy / access denied" | Stop the Node server (`Ctrl+C`) and close other Serial Monitors, then upload. |
-| Server says `Cannot open COMx ... Access denied` | The Arduino IDE Serial Monitor is open. Close it. |
-| Server says `No Arduino found` | Run `npm run ports`, set `SERIAL_PATH=COMx` in `.env`. Install the CH340 driver for clone boards. |
-| Servo jitters / Arduino resets when gate moves | Power the servo from the external 5 V supply, connect **common GND**, add the 470 µF capacitor. |
-| Gate opens the wrong way / not far enough | Change `ANGLE_OPEN` / `ANGLE_CLOSED` in `gate.ino`. |
-| Buzzer is silent or just clicks | Switch `BUZZER_IS_ACTIVE` (true ↔ false). Check polarity. |
-| LED doesn't light | LED reversed: the long leg goes toward the resistor/pin. |
-| Every card times out (2 beeps) | The server isn't running or isn't connected. Check the terminal for `Arduino ready`. |
-| `npm install` fails building better-sqlite3 / serialport | Use the Node.js **LTS** version. Delete `node_modules`, run `npm install` again. |
-| Forgot the admin password | Generate a new hash with `npm run hash-password -- "new"` and update `.env`. |
+`firmware/esp32_gate/feedback.h` already has all the hooks (`feedbackGranted`, `feedbackDenied`,
+`feedbackTimeout`, `feedbackGateOpened/Closed`, `feedbackShow` for an LCD). They are **off** because the parts
+are not connected. To add one: wire it, then in `config.h` set `ENABLE_LEDS` / `ENABLE_BUZZER` to `1` and define
+its GPIO numbers (`PIN_LED_GREEN`, `PIN_LED_RED`, `PIN_BUZZER`). Avoid GPIOs 5, 13, 18, 19, 22 and 23, which are used by the
+RC522 and the servo. For an LCD, add your LCD library calls inside `feedbackShow()` and set `ENABLE_LCD` to 1.
 
 ---
 
-## 9. Serial protocol (9600 baud, 8N1, one message per line ending in `\n`)
+## 9b. Protocol and API
+
+WebSocket `ws://<laptop>:3000/device`, text frames. The first message must be `AUTH:<DEVICE_TOKEN>`
+(otherwise the server closes the connection after 5 s).
 
 | Direction | Message | Meaning |
 |---|---|---|
-| Arduino → PC | `READY` | firmware started |
-| Arduino → PC | `SCAN:A3B2910F` | card read |
-| Arduino → PC | `TIMEOUT:A3B2910F` | no answer for that scan within 3 s (logged as *Timeout*) |
-| Arduino → PC | `GATE:OPEN` / `GATE:CLOSED` | gate state changed |
-| Arduino → PC | `PONG` | reply to `PING` |
-| Arduino → PC | `INFO:<text>` | diagnostic message (printed in the server terminal) |
-| PC → Arduino | `ALLOW` / `DENY` | decision for the pending scan (ignored if not waiting) |
-| PC → Arduino | `OPEN` / `CLOSE` | manual gate control |
-| PC → Arduino | `PING` | heartbeat, sent every 5 s |
-| PC → Arduino | `STATUS` | asks for current gate state |
+| ESP32 → server | `AUTH:<token>` | authenticate (first message) |
+| server → ESP32 | `AUTHOK` | accepted |
+| ESP32 → server | `READY` | firmware ready |
+| ESP32 → server | `SCAN:A3B2910F` | card read |
+| server → ESP32 | `ALLOW` / `DENY` | decision (ignored by the ESP32 if it is not waiting) |
+| ESP32 → server | `TIMEOUT:A3B2910F` | no answer within 3 s (logged as *Timeout*) |
+| ESP32 → server | `GATE:OPEN` / `GATE:CLOSED` | actual gate state (also the acknowledgement of `OPEN` / `CLOSE`) |
+| server → ESP32 | `OPEN` / `CLOSE` | manual control |
+| server → ESP32 | `STATUS` | send the gate state |
+| both | `PING` / `PONG`, `INFO:<text>` | keep-alive / diagnostics |
 
-## 10. REST API (all except login need `Authorization: Bearer <token>`)
+The server also sends WebSocket ping frames every 10 s and drops a silent device after ~20 s.
+
+REST (all except login need `Authorization: Bearer <token>`):
 
 | Method & path | Description |
 |---|---|
 | `POST /api/login` | `{username, password}` → `{token}` |
 | `POST /api/logout` | end session |
-| `GET /api/status` | `{connected, port, gate}` |
+| `GET /api/status` | `{connected, ip, since, gate}` (`gate` is `OPEN`, `CLOSED` or `UNKNOWN`) |
 | `GET /api/cards?q=` | list / search cards |
 | `POST /api/cards` | `{uid, holder_name, is_authorized}` register |
 | `PATCH /api/cards/:id` | `{holder_name?, is_authorized?}` |
 | `DELETE /api/cards/:id` | delete card |
 | `GET /api/logs?status=&uid=&from=&to=&page=&limit=` | access history |
-| `POST /api/gate/open`, `POST /api/gate/close` | manual control |
+| `POST /api/gate/open`, `POST /api/gate/close` | manual control; 503 if offline, 504 if not confirmed |
 
 Socket.IO events pushed to the dashboard: `scan`, `gate`, `device`, `cards_changed`.
 
 ---
 
-## Security note
+## 10. Troubleshooting
 
-Basic MIFARE card UIDs are not secret and can be cloned, so this prototype is meant for education and
-low-security use (see *Scope and Limits* in the report). Keep `HOST=127.0.0.1` unless you need phone
-access, and use a strong admin password.
+| Problem | Fix |
+|---|---|
+| `RFID reader NOT found` on the ESP32 | Check SDA→5, SCK→18, MOSI→23, MISO→19, RST→22, 3V3 and GND; soldered header pins. |
+| Stuck at `Wi-Fi: retrying` | Wrong SSID / password, or a 5 GHz network. The ESP32 supports 2.4 GHz only. |
+| `WebSocket connected` never appears | Wrong `SERVER_HOST`, server not running, or firewall blocking port 3000. Open `http://<laptop-ip>:3000` from a phone on the same Wi-Fi to test. |
+| Server: `Rejected connection ... bad or missing device token` | `DEVICE_TOKEN` in `config.h` differs from `.env` (re-upload after changing). |
+| Server: `DEVICE_TOKEN is missing...` | Run `npm run device-token` and put the value in `.env`. |
+| Servo jitters / ESP32 resets when the gate moves | Use a proper 5 V supply, connect the common GND, add a 470 µF capacitor. |
+| Every card is denied with no log entry | ESP32 offline: check the dashboard status and the Serial Monitor. |
+| Gate opens the wrong way | Change `ANGLE_OPEN` / `ANGLE_CLOSED` in `esp32_gate.ino`. |
+| `npm install` fails building better-sqlite3 | Use Node.js **LTS**; delete `node_modules` and run again. |
+| Forgot the admin password | `npm run hash-password -- "new"` and update `.env`. |
+
+---
+
+## Security notes
+
+- Basic MIFARE card UIDs are not secret and can be cloned; this prototype is for education and low-security use.
+- The ESP32 connection uses plain `ws://` on the local network with a shared secret. For anything beyond a
+  home / lab network put the server behind HTTPS/WSS.
+- Credentials live in `.env` and `config.h`, both ignored by git. Change the default admin password.

@@ -1,6 +1,9 @@
 // IoT-Based Smart Access Control System - backend
-// Owns the serial port (Arduino), the SQLite database and the web dashboard.
+// The ESP32 connects to this server over Wi-Fi (WebSocket, path /device).
+// The admin dashboard uses REST (/api/...) and Socket.IO for live updates.
 const path = require('path');
+const os = require('os');
+const crypto = require('crypto');
 
 // Load .env (Node >= 20.12) before anything reads process.env
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* no .env file - use defaults */ }
@@ -8,8 +11,7 @@ try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { /* no .
 const http = require('http');
 const express = require('express');
 const { Server } = require('socket.io');
-const { SerialPort } = require('serialport');
-const { ReadlineParser } = require('@serialport/parser-readline');
+const { WebSocketServer } = require('ws');
 
 const store = require('./db');
 const auth = require('./auth');
@@ -17,147 +19,172 @@ const auth = require('./auth');
 auth.init();
 
 const HTTP_PORT = parseInt(process.env.PORT, 10) || 3000;
-const HOST = process.env.HOST || '127.0.0.1';
-const BAUD = parseInt(process.env.BAUD_RATE, 10) || 9600;
+const HOST = process.env.HOST || '0.0.0.0';       // must be reachable from the ESP32 on the Wi-Fi
 
-// USB vendor IDs of genuine Arduinos and common clone USB-serial chips
-const KNOWN_VIDS = ['2341', '2a03', '1a86', '0403', '10c4'];
+// Shared secret that the ESP32 sends as its first message. No default: if it is
+// not set (or still the example value) every device connection is refused.
+const DEVICE_TOKEN = process.env.DEVICE_TOKEN || '';
+const DEVICE_TOKEN_OK = DEVICE_TOKEN.length >= 16 && !/^change-me/i.test(DEVICE_TOKEN);
+if (!DEVICE_TOKEN_OK) {
+  console.warn('[auth] DEVICE_TOKEN is missing, too short (<16) or still the example value in .env - ' +
+               'the ESP32 will be REFUSED. Create one with: npm run device-token');
+}
+
+const GATE_ACK_TIMEOUT_MS = 3000;   // wait for the ESP32 to confirm a manual command
+const AUTH_TIMEOUT_MS     = 5000;   // device must authenticate within 5 s of connecting
+const HEARTBEAT_MS        = 10000;  // WebSocket ping interval (dead link detected within ~20 s)
+const DUPLICATE_MS        = 1000;   // identical scan inside this window re-uses the last decision
 
 // ---------------------------------------------------------------- web server
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // ---------------------------------------------------------------- device state
-let port = null;          // open SerialPort, or null
-let portPath = null;
-let ready = false;        // port open AND firmware said READY
-let gateState = 'CLOSED';
-let lastLineAt = 0;
-let readyTimer = null;
-let reconnectTimer = null;
-let lastStatusMsg = '';
+let dev = null;                 // the authenticated ESP32 connection, or null
+let gateState = 'UNKNOWN';      // OPEN | CLOSED, as REPORTED by the ESP32 (UNKNOWN while offline)
+let pendingGate = null;         // manual command waiting for the ESP32's acknowledgement
+let lastDecision = { uid: '', cmd: '', at: 0 };
 
 function status() {
-  return { connected: ready, port: ready ? portPath : null, gate: gateState };
-}
-
-function logOnce(msg) {               // avoid printing the same message every 3 s
-  if (msg !== lastStatusMsg) { console.log(msg); lastStatusMsg = msg; }
+  return {
+    connected: !!dev,
+    ip: dev ? dev.ip : null,
+    since: dev ? dev.since : null,
+    gate: dev ? gateState : 'UNKNOWN',
+  };
 }
 
 function send(cmd) {
-  if (!port || !ready) return false;
-  port.write(cmd + '\n');
+  if (!dev || dev.ws.readyState !== 1) return false;
+  dev.ws.send(cmd);
   return true;
 }
 
 function setGate(state) {
   gateState = state;
   io.emit('gate', { state });
-}
-
-function markReady() {
-  clearTimeout(readyTimer);
-  if (ready || !port) return;
-  ready = true;
-  logOnce(`[serial] Arduino ready on ${portPath}`);
-  io.emit('device', status());
-  send('STATUS');                     // ask for current gate state
-}
-
-function scheduleReconnect() {
-  if (!reconnectTimer) reconnectTimer = setTimeout(connectSerial, 3000);
-}
-
-function onDisconnect() {
-  clearTimeout(readyTimer);
-  const wasReady = ready;
-  port = null;
-  ready = false;
-  if (wasReady) logOnce('[serial] Arduino disconnected - retrying every 3 s');
-  io.emit('device', status());
-  scheduleReconnect();
-}
-
-async function findPortPath() {
-  const configured = process.env.SERIAL_PATH;
-  if (configured && configured.toLowerCase() !== 'auto') return configured;
-  const ports = await SerialPort.list();
-  const p = ports.find(x => x.vendorId && KNOWN_VIDS.includes(x.vendorId.toLowerCase()));
-  return p ? p.path : null;
-}
-
-async function connectSerial() {
-  reconnectTimer = null;
-  let p = null;
-  try { p = await findPortPath(); } catch (e) { /* listing failed, retry later */ }
-  if (!p) {
-    logOnce('[serial] No Arduino found (plug it in, or set SERIAL_PATH in .env). Retrying...');
-    return scheduleReconnect();
+  if (pendingGate && pendingGate.want === state) {
+    clearTimeout(pendingGate.timer);
+    const done = pendingGate.resolve;
+    pendingGate = null;
+    done(true);
   }
+}
 
-  const sp = new SerialPort({ path: p, baudRate: BAUD, autoOpen: false });
-  sp.open(err => {
-    if (err) {
-      logOnce(`[serial] Cannot open ${p}: ${err.message}  (close the Arduino IDE Serial Monitor if it is open)`);
-      return scheduleReconnect();
-    }
-    port = sp;
-    portPath = p;
-    lastLineAt = Date.now();
-    logOnce(`[serial] Opened ${p} at ${BAUD} baud, waiting for READY...`);
-    // Opening the port resets the Uno; it prints READY ~2 s later.
-    readyTimer = setTimeout(markReady, 4000);   // fallback if READY was missed
-
-    const parser = sp.pipe(new ReadlineParser({ delimiter: '\n' }));
-    parser.on('data', handleLine);
-    sp.on('close', onDisconnect);
+// Send a command and resolve true only when the ESP32 reports the expected gate state.
+function sendAndAwaitGate(cmd, want) {
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { pendingGate = null; resolve(false); }, GATE_ACK_TIMEOUT_MS);
+    pendingGate = { want, resolve, timer };
+    if (!send(cmd)) { clearTimeout(timer); pendingGate = null; resolve(false); }
   });
-  sp.on('error', err => console.error('[serial] error:', err.message));
 }
 
-// Heartbeat: PING every 5 s; if the Arduino has been silent for 15 s, reopen.
+function onDeviceAuthed(conn) {
+  if (dev && dev !== conn) dev.ws.close(4000, 'replaced by a new connection');
+  conn.authed = true;
+  conn.since = new Date().toISOString();
+  dev = conn;
+  gateState = 'UNKNOWN';
+  conn.ws.send('AUTHOK');
+  console.log(`[device] ESP32 connected from ${conn.ip}`);
+  io.emit('device', status());
+  io.emit('gate', { state: gateState });
+  send('STATUS');               // ask the ESP32 for its real gate state
+}
+
+function onDeviceGone(conn) {
+  if (dev !== conn) return;     // an older, replaced connection closing
+  dev = null;
+  gateState = 'UNKNOWN';
+  if (pendingGate) { clearTimeout(pendingGate.timer); const done = pendingGate.resolve; pendingGate = null; done(false); }
+  console.log('[device] ESP32 disconnected');
+  io.emit('device', status());
+  io.emit('gate', { state: gateState });
+}
+
+function tokenMatches(candidate) {
+  if (!DEVICE_TOKEN_OK) return false;
+  const h = v => crypto.createHash('sha256').update(String(v)).digest();
+  return crypto.timingSafeEqual(h(candidate), h(DEVICE_TOKEN));
+}
+
+// ---------------------------------------------------------------- ESP32 WebSocket
+const wss = new WebSocketServer({ server, path: '/device', maxPayload: 1024 });
+
+wss.on('connection', (ws, req) => {
+  const conn = { ws, ip: (req.socket.remoteAddress || '').replace(/^::ffff:/, ''), authed: false, since: null };
+  ws.isAlive = true;
+  const authTimer = setTimeout(() => { if (!conn.authed) ws.close(4001, 'authentication timeout'); }, AUTH_TIMEOUT_MS);
+
+  ws.on('pong', () => { ws.isAlive = true; });
+  ws.on('message', (data, isBinary) => {
+    ws.isAlive = true;
+    if (isBinary) return;
+    const line = data.toString().trim();
+    if (!line) return;
+
+    if (!conn.authed) {
+      if (line.startsWith('AUTH:') && tokenMatches(line.slice(5))) {
+        clearTimeout(authTimer);
+        onDeviceAuthed(conn);
+      } else {
+        console.warn(`[device] Rejected connection from ${conn.ip}: bad or missing device token`);
+        ws.close(4003, 'unauthorized');
+      }
+      return;
+    }
+    handleLine(line);
+  });
+  ws.on('close', () => { clearTimeout(authTimer); onDeviceGone(conn); });
+  ws.on('error', err => console.warn('[device] socket error:', err.message));
+});
+
+// Heartbeat: drop connections that stop answering pings (Wi-Fi lost, ESP32 reset, power off).
 setInterval(() => {
-  if (!port || !ready) return;
-  if (Date.now() - lastLineAt > 15000) {
-    console.warn('[serial] No reply to PING for 15 s - reconnecting');
-    port.close(() => {});
-    return;
-  }
-  send('PING');
-}, 5000);
+  wss.clients.forEach(ws => {
+    if (ws.isAlive === false) return ws.terminate();
+    ws.isAlive = false;
+    ws.ping();
+  });
+}, HEARTBEAT_MS);
 
-// ---------------------------------------------------------------- serial protocol
-function handleLine(raw) {
-  lastLineAt = Date.now();
-  const line = String(raw).trim();
-  if (!line) return;
-
+// ---------------------------------------------------------------- device protocol
+// ESP32 -> server: AUTH:<token> | READY | SCAN:<UID> | TIMEOUT:<UID> | GATE:OPEN | GATE:CLOSED | PONG | INFO:<text>
+// server -> ESP32: AUTHOK | ALLOW | DENY | OPEN | CLOSE | PING | STATUS
+function handleLine(line) {
   const i = line.indexOf(':');
   const cmd = i === -1 ? line : line.slice(0, i);
   const arg = i === -1 ? '' : line.slice(i + 1).trim();
 
   switch (cmd) {
-    case 'READY':   markReady(); break;
-    case 'SCAN':    if (!ready) markReady(); handleScan(arg); break;
+    case 'READY':   break;
+    case 'SCAN':    handleScan(arg); break;
     case 'TIMEOUT': handleTimeout(arg); break;
     case 'GATE':    if (arg === 'OPEN' || arg === 'CLOSED') setGate(arg); break;
     case 'PONG':    break;
-    case 'INFO':    console.log(`[arduino] ${arg}`); break;
-    default:        console.warn(`[serial] Ignored malformed line: ${JSON.stringify(line)}`);
+    case 'INFO':    console.log(`[esp32] ${arg.slice(0, 200)}`); break;
+    default:        console.warn(`[device] Ignored malformed message: ${JSON.stringify(line.slice(0, 80))}`);
   }
 }
 
-// Access validation (Module 6)
+// Access validation
 function handleScan(rawUid) {
   const uid = store.normalizeUid(rawUid);
   if (!store.UID_RE.test(uid)) {
-    console.warn(`[scan] Malformed UID ${JSON.stringify(rawUid)} - denied`);
+    console.warn(`[scan] Malformed UID ${JSON.stringify(rawUid.slice(0, 40))} - denied`);
     send('DENY');
+    return;
+  }
+
+  // The same card reported again within a second: answer the same way, do not log twice.
+  const now = Date.now();
+  if (lastDecision.uid === uid && now - lastDecision.at < DUPLICATE_MS) {
+    send(lastDecision.cmd);
     return;
   }
 
@@ -178,12 +205,14 @@ function handleScan(rawUid) {
     reason = 'Database error';
   }
 
-  send(status === 'GRANTED' ? 'ALLOW' : 'DENY');
+  const cmd = status === 'GRANTED' ? 'ALLOW' : 'DENY';
+  lastDecision = { uid, cmd, at: now };
+  send(cmd);
   console.log(`[scan] ${uid} ${holder ? `(${holder}) ` : ''}-> ${status} (${reason})`);
   io.emit('scan', { uid, holder, status, reason, time: new Date().toISOString() });
 }
 
-// The Arduino gave up waiting for our answer (e.g. the server was busy).
+// The ESP32 gave up waiting for our answer.
 function handleTimeout(rawUid) {
   const uid = store.normalizeUid(rawUid) || 'UNKNOWN';
   try { store.addLog(uid, 'DENIED', 'Timeout'); } catch (e) { /* ignore */ }
@@ -244,35 +273,40 @@ app.delete('/api/cards/:id', (req, res) => {
 
 app.get('/api/logs', (req, res) => res.json(store.listLogs(req.query)));
 
-function manualGate(cmd, reason) {
-  return (req, res) => {
-    if (!send(cmd)) return res.status(503).json({ error: 'Arduino not connected' });
+// Manual gate control. Succeeds only when the ESP32 confirms the new gate state.
+function manualGate(cmd, want, reason) {
+  return async (req, res) => {
+    if (!dev) return res.status(503).json({ error: 'ESP32 is not connected' });
+    if (pendingGate) return res.status(409).json({ error: 'Another gate command is still in progress' });
+    const acked = await sendAndAwaitGate(cmd, want);
+    if (!acked) return res.status(504).json({ error: 'ESP32 did not confirm the command' });
     store.addLog('MANUAL', 'GRANTED', reason);
     io.emit('scan', { uid: 'MANUAL', holder: 'Administrator', status: 'GRANTED', reason, time: new Date().toISOString() });
-    res.json({ ok: true });
+    res.json({ ok: true, gate: gateState });
   };
 }
-app.post('/api/gate/open', manualGate('OPEN', 'Manual open'));
-app.post('/api/gate/close', manualGate('CLOSE', 'Manual close'));
+app.post('/api/gate/open', manualGate('OPEN', 'OPEN', 'Manual open'));
+app.post('/api/gate/close', manualGate('CLOSE', 'CLOSED', 'Manual close'));
 
 app.use((err, req, res, next) => {
   console.error('[http] error:', err.message);
   res.status(500).json({ error: 'Server error' });
 });
 
-// ---------------------------------------------------------------- Socket.IO
+// ---------------------------------------------------------------- Socket.IO (dashboard)
 io.use((socket, next) => {
   if (auth.isValidToken(socket.handshake.auth?.token)) return next();
   next(new Error('unauthorized'));
 });
 io.on('connection', socket => {
   socket.emit('device', status());
-  socket.emit('gate', { state: gateState });
+  socket.emit('gate', { state: status().gate });
 });
 
 // ---------------------------------------------------------------- start
 server.listen(HTTP_PORT, HOST, () => {
-  const shown = HOST === '0.0.0.0' ? 'localhost' : HOST;
-  console.log(`[http] Dashboard: http://${shown}:${HTTP_PORT}`);
-  connectSerial();
+  const lan = Object.values(os.networkInterfaces()).flat()
+    .filter(n => n && n.family === 'IPv4' && !n.internal).map(n => n.address);
+  console.log(`[http] Dashboard:  http://localhost:${HTTP_PORT}`);
+  if (lan.length) console.log(`[http] ESP32 should connect to: ${lan.join(' or ')} port ${HTTP_PORT} (path /device)`);
 });

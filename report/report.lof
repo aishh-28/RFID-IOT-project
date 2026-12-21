@@ -1,21 +1,22 @@
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces System architecture diagram}}{5}{figure.caption.7}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces System workflow diagram}}{21}{figure.caption.12}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Access validation flowchart}}{22}{figure.caption.13}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Hardware block diagram (a common ground joins the Arduino and the external servo supply)}}{25}{figure.caption.19}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Complete circuit diagram (the MFRC522 is wired directly to the Uno, as tested; all grounds are common)}}{26}{figure.caption.20}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Use case diagram}}{28}{figure.caption.22}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Level 0 data flow diagram (context diagram)}}{29}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Level 1 data flow diagram}}{29}{figure.caption.24}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Entity relationship diagram. The link is logical (matching on \texttt {uid}); it is not a foreign key, so scans of unregistered cards can still be logged.}}{31}{figure.caption.27}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Sequence diagram of an RFID access attempt}}{31}{figure.caption.28}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {figure}{\numberline {6.1}{\ignorespaces System architecture diagram}}{19}{figure.caption.10}%
-\contentsline {figure}{\numberline {6.2}{\ignorespaces Hardware block diagram (a common ground joins the Arduino and the external servo supply)}}{19}{figure.caption.11}%
-\contentsline {figure}{\numberline {6.3}{\ignorespaces System workflow diagram}}{26}{figure.caption.17}%
-\contentsline {figure}{\numberline {6.4}{\ignorespaces Access validation flowchart}}{27}{figure.caption.18}%
-\contentsline {figure}{\numberline {6.5}{\ignorespaces Use case diagram}}{27}{figure.caption.19}%
-\contentsline {figure}{\numberline {6.6}{\ignorespaces Level 0 data flow diagram (context diagram)}}{28}{figure.caption.20}%
-\contentsline {figure}{\numberline {6.7}{\ignorespaces Level 1 data flow diagram}}{28}{figure.caption.21}%
-\contentsline {figure}{\numberline {6.8}{\ignorespaces Entity relationship diagram. The link is logical (matching on \texttt {uid}); it is not a foreign key, so scans of unregistered cards can still be logged.}}{28}{figure.caption.22}%
-\contentsline {figure}{\numberline {6.9}{\ignorespaces Sequence diagram of an RFID access attempt}}{29}{figure.caption.23}%
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {figure}{\numberline {8.1}{\ignorespaces Complete circuit diagram (1~k$\Omega $/2~k$\Omega $ dividers reduce the 5~V signals to about 3.3~V; all grounds are common)}}{36}{figure.caption.30}%
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Administrator login page}}{47}{figure.caption.33}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Dashboard with live scans, card management and gate controls}}{47}{figure.caption.34}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Access history with filters}}{48}{figure.caption.35}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }

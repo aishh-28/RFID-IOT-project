@@ -1,5 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1796839647.54351 "report.tex" "report.pdf" "report" 1796839650.12229 0
+["pdflatex"] 1797876822.37407 "report.tex" "report.pdf" "report" 1797876823.67708 0
+  "../legacy_uno_serial/firmware/gate/gate.ino" 1797517654.97099 8758 6307a6ba5333514b626277a689ff3ac4 ""
+  "../legacy_uno_serial/server/index.js" 1797876599.12377 9883 5c811f529e77433b572bec6e36c84082 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc" 1777593600 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/adobe/courier/pcrb8r.tfm" 1136768653 1292 3059476c50a24578715759f22652f3d0 ""
@@ -201,12 +203,12 @@
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1793431083 3520295 ecac282519defb4f0107745dc364cc7d ""
   "logo_college.png" 1796834982.61712 163457 587884ecd983b3e26b948090d7ee1ca6 ""
   "logo_vtu.png" 1796834982.61299 95392 28b05e7b1598e38b70fc7af97b2b9932 ""
-  "report.aux" 1796839649.98236 17685 c05b8807020b781eb46765c8661a51dd "pdflatex"
-  "report.lof" 1796839649.98636 1608 b3b1cd2755bd7321cb41aef5e8f92297 "pdflatex"
-  "report.lot" 1796839649.98636 1676 69705ee99ce083d111cd56c32c0432c9 "pdflatex"
-  "report.out" 1796839649.98536 13224 db2f9633469bd7da86c9b9b06807c968 "pdflatex"
-  "report.tex" 1796839644.7233 86732 93533d8e0c61436fb9c7160f3c8a4740 ""
-  "report.toc" 1796839649.98536 6257 ee244b1dfb8f90b9d5dc44e788fbb909 "pdflatex"
+  "report.aux" 1797876823.60823 24527 ebb9c4363f4c73e295c9aa18ba46903d "pdflatex"
+  "report.lof" 1797876823.61112 1902 cc9d9d81de4c4743e6361a36e606e151 "pdflatex"
+  "report.lot" 1797876823.61112 1987 474dc144018d6ce983fc13ffab01dfa5 "pdflatex"
+  "report.out" 1797876823.61041 21646 786a53520a75fd48ca99fadc6d0ac2a4 "pdflatex"
+  "report.tex" 1797876820.79492 100424 49f7a7701b061366ff324be9d5b9e2b2 ""
+  "report.toc" 1797876823.61112 9531 6518090443a75fa29986c595d9c0c836 "pdflatex"
   (generated)
   "report.aux"
   "report.lof"

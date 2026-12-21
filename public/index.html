@@ -25,7 +25,7 @@
   <header class="topbar">
     <h1>RFID Smart Gate</h1>
     <div class="status">
-      <span class="pill" id="device-pill"><span class="dot"></span><span id="device-text">Arduino: …</span></span>
+      <span class="pill" id="device-pill"><span class="dot"></span><span id="device-text">ESP32: …</span></span>
       <span class="pill" id="gate-pill"><span class="dot"></span><span id="gate-text">Gate: …</span></span>
       <button id="logout-btn" class="btn small">Log out</button>
     </div>
@@ -39,7 +39,7 @@
         <button id="open-btn" class="btn primary">Open gate</button>
         <button id="close-btn" class="btn">Close gate</button>
       </div>
-      <p class="muted small">The gate closes automatically 5 s after opening.</p>
+      <p class="muted small">The gate closes automatically 3 s after opening. The status above changes only when the ESP32 confirms it.</p>
       <p id="gate-msg" class="error"></p>
     </section>
 
@@ -52,17 +52,21 @@
         <label class="check"><input type="checkbox" name="is_authorized" checked> Authorised</label>
         <button class="btn primary">Add</button>
       </form>
-      <p class="muted small">Tip: scan an unknown card, then press <b>Register</b> in the live feed to fill the UID.</p>
+      <div class="row wrap">
+        <button type="button" id="scan-reg-btn" class="btn">Scan card to fill UID</button>
+        <span id="reg-banner" class="banner" hidden>Waiting for a new card… tap it on the reader.</span>
+      </div>
+      <p class="muted small">Press the button, then tap the new card: its UID is filled in automatically. (Or press <b>Register</b> next to an unknown scan in the live feed.)</p>
       <p id="add-msg" class="error"></p>
     </section>
 
     <!-- Live feed -->
     <section class="card span2">
       <h2>Live scans</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Time</th><th>UID</th><th>Holder</th><th>Result</th><th>Reason</th><th></th></tr></thead>
         <tbody id="feed"><tr class="empty"><td colspan="6">Waiting for scans…</td></tr></tbody>
-      </table>
+      </table></div>
     </section>
 
     <!-- Cards -->
@@ -71,10 +75,10 @@
         <h2>Registered cards</h2>
         <input id="card-search" placeholder="Search UID or name">
       </div>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>UID</th><th>Holder</th><th>Access</th><th>Registered</th><th>Actions</th></tr></thead>
         <tbody id="cards"></tbody>
-      </table>
+      </table></div>
     </section>
 
     <!-- Logs -->
@@ -91,10 +95,10 @@
         <label class="small">To <input type="date" name="to"></label>
         <button class="btn">Filter</button>
       </form>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Time</th><th>UID</th><th>Holder</th><th>Result</th><th>Reason</th></tr></thead>
         <tbody id="logs"></tbody>
-      </table>
+      </table></div>
       <div class="row between">
         <span id="log-info" class="muted small"></span>
         <span>
@@ -105,6 +109,8 @@
     </section>
   </main>
 </div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="app.js"></script>

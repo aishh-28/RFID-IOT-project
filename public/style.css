@@ -72,3 +72,26 @@ tr.flash { animation: flash 1.2s ease-out; }
 @keyframes flash { from { background: #fff6cc; } to { background: transparent; } }
 
 .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* scrollable tables on small screens */
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 520px; }
+
+/* registration banner */
+.banner { background: #fff6cc; border: 1px solid #f0dc82; padding: 4px 10px; border-radius: 6px; font-size: 13px; }
+
+/* toast notifications */
+.toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10; max-width: calc(100vw - 32px); }
+.toast { padding: 10px 14px; border-radius: 8px; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18); animation: toast-in .2s ease-out; }
+.toast.ok { background: var(--ok); }
+.toast.bad { background: var(--bad); }
+.toast.info { background: var(--primary); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 560px) {
+  .topbar { padding: 12px 14px; }
+  .grid { padding: 14px; gap: 12px; }
+  .card { padding: 14px; }
+  .row { flex-wrap: wrap; }
+  .btn.primary, .btn { min-height: 38px; }
+}
