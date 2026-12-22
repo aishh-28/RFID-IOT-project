@@ -47,7 +47,7 @@ firmware/
   esp32_gate/
     esp32_gate.ino        the real firmware
     config.example.h      copy to config.h: Wi-Fi, server IP, device token
-    feedback.h            optional LEDs / buzzer / LCD (disabled for now)
+    feedback.h            green LED, red LED, buzzer (LCD hook, not connected)
 server/
   index.js        Express + Socket.IO + ESP32 WebSocket + access validation
   db.js           SQLite schema and queries
@@ -74,7 +74,9 @@ report/           project report (LaTeX)
 | 5 V supply for the servo | 1 | **temporary:** the 5 V pin of an Arduino Uno powered over USB. Later: a proper external 5 V / 1–2 A supply |
 | Breadboard + jumper wires | 1 + ~20 | |
 | Laptop with Node.js, on the same Wi-Fi as the ESP32 | 1 | |
-| *(later)* green LED, red LED, buzzer, LCD | | not connected yet, see §9 |
+| Green LED, red LED | 1 + 1 | with 220 Ω resistors |
+| Active buzzer | 1 | see §4.3 (transistor if it is weak) |
+| *(later)* LCD | | not connected yet, see §9 |
 
 ---
 
@@ -111,6 +113,25 @@ The Uno runs no program for this project; it only supplies 5 V. When you replace
 5 V supply, connect that supply's **+** to the servo red wire and its **−** to the common GND. Do not
 power the servo from the ESP32's 3V3 pin. Adding a 470 µF capacitor across the servo supply helps against
 resets and jitter.
+
+### 4.3 Green LED, red LED and buzzer
+
+| Part | ESP32 pin | Wiring |
+|---|---|---|
+| Green LED (access granted, gate open) | **GPIO 25** (D25) | GPIO 25 → 220 Ω → LED long leg (+); short leg (−) → GND |
+| Red LED (denied / no answer) | **GPIO 26** (D26) | GPIO 26 → 220 Ω → LED long leg (+); short leg (−) → GND |
+| Buzzer (active) | **GPIO 27** (D27) | GPIO 27 → buzzer **+**; buzzer **−** → GND |
+
+These GPIOs are free outputs (not used by the RC522 or servo, and not boot-strapping pins). The LEDs and
+buzzer are enabled in `config.h` (`ENABLE_LEDS`, `ENABLE_BUZZER`, `PIN_LED_GREEN/RED`, `PIN_BUZZER`);
+set an `ENABLE_` flag to `0` to switch a part off.
+
+- **Buzzer:** use an *active* buzzer (it sounds by itself when powered; usually sealed with a sticker). A 5 V
+  buzzer can be weak or silent from a 3.3 V pin and draws more current than a GPIO should supply. If so, drive
+  it with an NPN transistor (for example 2N2222 or BC547): GPIO 27 → 1 kΩ → base, emitter → GND, buzzer **+**
+  to 5 V (or 3.3 V), buzzer **−** → collector. A 3.3 V-rated active buzzer can connect directly.
+- **LED behaviour:** green is on while the gate is open; red lights for 1 s on a denied card or when the
+  backend does not answer. Buzzer: 1 short beep = granted, 1 long beep = denied, 2 short beeps = no answer.
 
 ---
 
@@ -243,16 +264,16 @@ The firmware could not be compiled or run in the development environment. Please
 | H10 | Switch the Wi-Fi router off and on | ESP32 reconnects to Wi-Fi and the server |
 | H11 | Wrong `DEVICE_TOKEN` in `config.h` | Server log: *Rejected connection*; ESP32 never authenticates |
 | H12 | Move the servo with the Uno 5 V supply | No resets or jitter (add 470 µF if there are) |
+| H13 | Granted card / denied card / backend stopped | Green LED + 1 short beep / red LED 1 s + 1 long beep / red LED + 2 short beeps |
 
 ---
 
-## 9. Adding the LED, buzzer and LCD later
+## 9. LED, buzzer and LCD
 
-`firmware/esp32_gate/feedback.h` already has all the hooks (`feedbackGranted`, `feedbackDenied`,
-`feedbackTimeout`, `feedbackGateOpened/Closed`, `feedbackShow` for an LCD). They are **off** because the parts
-are not connected. To add one: wire it, then in `config.h` set `ENABLE_LEDS` / `ENABLE_BUZZER` to `1` and define
-its GPIO numbers (`PIN_LED_GREEN`, `PIN_LED_RED`, `PIN_BUZZER`). Avoid GPIOs 5, 13, 18, 19, 22 and 23, which are used by the
-RC522 and the servo. For an LCD, add your LCD library calls inside `feedbackShow()` and set `ENABLE_LCD` to 1.
+The green LED, red LED and buzzer are wired as in section 4.3 and enabled in `config.h`. The code for them is
+in `firmware/esp32_gate/feedback.h` (`feedbackGranted`, `feedbackDenied`, `feedbackTimeout`,
+`feedbackGateOpened/Closed`, `feedbackShow`). The **LCD is not connected yet**: to add it later, put your LCD
+library calls inside `feedbackShow()`, set `ENABLE_LCD` to `1` and avoid GPIOs 5, 13, 18, 19, 22, 23, 25, 26 and 27.
 
 ---
 
