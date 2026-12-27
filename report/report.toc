@@ -1,99 +1,109 @@
+\contentsline {chapter}{Certificate}{i}{section*.1}%
+\contentsline {chapter}{Declaration}{ii}{section*.2}%
+\contentsline {chapter}{Acknowledgement}{iii}{section*.3}%
+\contentsline {chapter}{Abstract}{iv}{section*.4}%
+\contentsline {chapter}{Table of Contents}{v}{section*.5}%
+\contentsline {chapter}{List of Figures}{vii}{section*.6}%
+\contentsline {chapter}{List of Tables}{viii}{section*.7}%
+\contentsline {chapter}{List of Abbreviations}{ix}{section*.8}%
 \contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Background and Motivation}{1}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Problem Statement}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.2}Problem Statement}{1}{section.1.2}%
 \contentsline {section}{\numberline {1.3}Objectives and Scope of the Project}{2}{section.1.3}%
 \contentsline {subsection}{\numberline {1.3.1}Primary Objective}{2}{subsection.1.3.1}%
 \contentsline {subsection}{\numberline {1.3.2}Secondary Objectives}{2}{subsection.1.3.2}%
 \contentsline {subsection}{\numberline {1.3.3}Scope of the Project}{3}{subsection.1.3.3}%
-\contentsline {section}{\numberline {1.4}Project Description and System Architecture}{4}{section.1.4}%
-\contentsline {section}{\numberline {1.5}Organization of the Report}{5}{section.1.5}%
-\contentsline {chapter}{\numberline {2}Literature Survey}{7}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Conceptual Review of Surveyed Literature}{7}{section.2.1}%
-\contentsline {subsection}{\numberline {2.1.1}Traditional Physical Access Control Systems}{7}{subsection.2.1.1}%
-\contentsline {subsection}{\numberline {2.1.2}RFID-Based Identification Systems}{7}{subsection.2.1.2}%
-\contentsline {subsection}{\numberline {2.1.3}RFID-Based Door Locking Systems}{8}{subsection.2.1.3}%
-\contentsline {subsection}{\numberline {2.1.4}Arduino-Based Automation Systems}{8}{subsection.2.1.4}%
-\contentsline {subsection}{\numberline {2.1.5}Embedded Systems and IoT-Based Security Applications}{8}{subsection.2.1.5}%
-\contentsline {subsection}{\numberline {2.1.6}Web-Based Access Control Systems and Centralized Database Management}{9}{subsection.2.1.6}%
-\contentsline {subsection}{\numberline {2.1.7}Real-Time Event Monitoring}{9}{subsection.2.1.7}%
-\contentsline {subsection}{\numberline {2.1.8}Serial Communication Between Microcontrollers and Computers}{9}{subsection.2.1.8}%
-\contentsline {section}{\numberline {2.2}Comparative Summary of Surveyed Studies}{9}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Key Findings and Research Gaps}{11}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Key Findings from the Literature}{11}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Research Gap}{12}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}How the Proposed System Addresses These Limitations}{13}{subsection.2.3.3}%
-\contentsline {section}{\numberline {2.4}Existing Systems vs. Proposed Architecture}{13}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Scope and Limits of the Claim}{13}{subsection.2.4.1}%
-\contentsline {section}{\numberline {2.5}Feasibility Study and Bill of Materials}{14}{section.2.5}%
-\contentsline {subsection}{\numberline {2.5.1}Technical Feasibility}{14}{subsection.2.5.1}%
-\contentsline {subsection}{\numberline {2.5.2}Economic Feasibility}{14}{subsection.2.5.2}%
-\contentsline {subsection}{\numberline {2.5.3}Operational Feasibility}{15}{subsection.2.5.3}%
-\contentsline {subsection}{\numberline {2.5.4}Bill of Materials}{15}{subsection.2.5.4}%
-\contentsline {section}{\numberline {2.6}Selected Hardware and Software Stack}{15}{section.2.6}%
-\contentsline {chapter}{\numberline {3}System Requirements and Analysis}{17}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Functional Requirements}{17}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Non-Functional Requirements}{17}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Hardware and Software Specifications}{18}{section.3.3}%
-\contentsline {section}{\numberline {3.4}RFID Identification Principle and Access Rules}{18}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}RFID Identification}{18}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Access Validation Rules}{19}{subsection.3.4.2}%
-\contentsline {section}{\numberline {3.5}Operational Modes and Execution Lifecycle}{19}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Gate Automation}{19}{subsection.3.5.1}%
-\contentsline {subsection}{\numberline {3.5.2}Operating Modes}{20}{subsection.3.5.2}%
-\contentsline {subsection}{\numberline {3.5.3}Execution Lifecycle}{20}{subsection.3.5.3}%
-\contentsline {chapter}{\numberline {4}System Architecture and Detailed Design}{23}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Hardware Circuit Design and GPIO Pin Allocation}{23}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Arduino Uno Configuration}{23}{subsection.4.1.1}%
-\contentsline {subsection}{\numberline {4.1.2}MFRC522 Interfacing and SPI}{23}{subsection.4.1.2}%
-\contentsline {paragraph}{Voltage and logic levels.}{23}{paragraph*.15}%
-\contentsline {subsection}{\numberline {4.1.3}Servo, LED and Buzzer Connections}{24}{subsection.4.1.3}%
-\contentsline {paragraph}{Servo power and common ground.}{24}{paragraph*.17}%
-\contentsline {paragraph}{Pin-choice notes.}{25}{paragraph*.18}%
-\contentsline {subsection}{\numberline {4.1.4}Hardware Block Diagram}{25}{subsection.4.1.4}%
-\contentsline {subsection}{\numberline {4.1.5}Component Layout and Complete Circuit Diagram}{25}{subsection.4.1.5}%
-\contentsline {section}{\numberline {4.2}Serial Communication Protocol and Firmware Architecture}{25}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Protocol}{26}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Parsing, Timeouts and Disconnection}{26}{subsection.4.2.2}%
-\contentsline {subsection}{\numberline {4.2.3}Firmware Architecture}{27}{subsection.4.2.3}%
-\contentsline {section}{\numberline {4.3}System Use Case Modeling}{28}{section.4.3}%
-\contentsline {section}{\numberline {4.4}Data Flow Diagrams (Level 0 and Level 1)}{28}{section.4.4}%
-\contentsline {section}{\numberline {4.5}Entity-Relationship and Database Schema}{28}{section.4.5}%
-\contentsline {section}{\numberline {4.6}Access Attempt Sequence and Real-Time Communication}{31}{section.4.6}%
-\contentsline {subsection}{\numberline {4.6.1}Real-Time Communication}{32}{subsection.4.6.1}%
-\contentsline {section}{\numberline {4.7}Web Dashboard Interface and Multi-Modal Feedback}{32}{section.4.7}%
-\contentsline {subsection}{\numberline {4.7.1}Dashboard Design}{32}{subsection.4.7.1}%
-\contentsline {subsection}{\numberline {4.7.2}Feedback at the Gate}{32}{subsection.4.7.2}%
-\contentsline {section}{\numberline {4.8}Software Modules}{32}{section.4.8}%
-\contentsline {subsection}{\numberline {4.8.1}Module 1: Administrator Authentication Module}{33}{subsection.4.8.1}%
-\contentsline {subsection}{\numberline {4.8.2}Module 2: RFID Card Detection Module}{34}{subsection.4.8.2}%
-\contentsline {subsection}{\numberline {4.8.3}Module 3: Serial Communication Module}{34}{subsection.4.8.3}%
-\contentsline {subsection}{\numberline {4.8.4}Module 4: RFID Card Registration Module}{34}{subsection.4.8.4}%
-\contentsline {subsection}{\numberline {4.8.5}Module 5: Access Permission Management Module}{35}{subsection.4.8.5}%
-\contentsline {subsection}{\numberline {4.8.6}Module 6: Access Validation Module}{35}{subsection.4.8.6}%
-\contentsline {subsection}{\numberline {4.8.7}Module 7: Automated Gate Control Module}{35}{subsection.4.8.7}%
-\contentsline {subsection}{\numberline {4.8.8}Module 8: Database Management Module}{35}{subsection.4.8.8}%
-\contentsline {subsection}{\numberline {4.8.9}Module 9: Access Logging and Monitoring Module}{36}{subsection.4.8.9}%
-\contentsline {subsection}{\numberline {4.8.10}Module 10: Web Dashboard Module}{36}{subsection.4.8.10}%
-\contentsline {subsection}{\numberline {4.8.11}Module 11: Real-Time Notification Module}{36}{subsection.4.8.11}%
-\contentsline {subsection}{\numberline {4.8.12}Module 12: Error Handling and Device Monitoring Module}{36}{subsection.4.8.12}%
-\contentsline {chapter}{\numberline {5}Implementation}{38}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Embedded Arduino Firmware (\texttt {gate.ino})}{38}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Backend: Serial Link, Validation and REST API}{41}{section.5.2}%
-\contentsline {section}{\numberline {5.3}Web Dashboard}{43}{section.5.3}%
-\contentsline {section}{\numberline {5.4}Build, Upload and Deployment Workflow}{43}{section.5.4}%
-\contentsline {chapter}{\numberline {6}System Testing and Results}{45}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Verification Strategy and Test Setup}{45}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Hardware Verification}{45}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Functional and System Test Cases}{46}{section.6.3}%
-\contentsline {section}{\numberline {6.4}Database, Serial and Resilience Tests}{46}{section.6.4}%
-\contentsline {section}{\numberline {6.5}Web Dashboard Screenshots}{47}{section.6.5}%
-\contentsline {section}{\numberline {6.6}Performance Evaluation and Discussion}{47}{section.6.6}%
-\contentsline {chapter}{\numberline {7}Conclusion and Future Enhancements}{49}{chapter.7}%
-\contentsline {section}{\numberline {7.1}Summary of Work and Technical Contributions}{49}{section.7.1}%
-\contentsline {section}{\numberline {7.2}Observed Engineering Limitations}{49}{section.7.2}%
-\contentsline {section}{\numberline {7.3}Scope for Future Enhancements}{50}{section.7.3}%
-\contentsline {chapter}{References}{51}{section*.36}%
-\contentsline {chapter}{\numberline {A}Data Sheets of Main Components}{53}{chapter.A}%
-\contentsline {chapter}{\numberline {B}Software Read Me and Public-Domain Software Used}{54}{chapter.B}%
-\contentsline {section}{\numberline {B.1}Read Me Summary}{54}{section.B.1}%
-\contentsline {section}{\numberline {B.2}Public-Domain Software Used}{54}{section.B.2}%
+\contentsline {section}{\numberline {1.4}Project Description and System Architecture}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Organization of the Report}{4}{section.1.5}%
+\contentsline {chapter}{\numberline {2}Literature Survey}{6}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Conceptual Review of Surveyed Literature}{6}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Traditional Physical Access Control Systems}{6}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}RFID-Based Identification Systems}{6}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}RFID-Based Door Locking Systems}{7}{subsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.1.4}Arduino and ESP32-Based Automation Systems}{7}{subsection.2.1.4}%
+\contentsline {subsection}{\numberline {2.1.5}Embedded Systems and IoT-Based Security Applications}{7}{subsection.2.1.5}%
+\contentsline {subsection}{\numberline {2.1.6}Web-Based Access Control Systems and Centralized Database Management}{7}{subsection.2.1.6}%
+\contentsline {subsection}{\numberline {2.1.7}Real-Time Event Monitoring}{8}{subsection.2.1.7}%
+\contentsline {subsection}{\numberline {2.1.8}Network Communication Between Devices and Servers}{8}{subsection.2.1.8}%
+\contentsline {section}{\numberline {2.2}Comparative Summary of Surveyed Studies}{8}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Key Findings and Research Gaps}{10}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Key Findings from the Literature}{10}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Research Gap}{10}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}How the Proposed System Addresses These Limitations}{11}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Existing Systems vs. Proposed Architecture}{11}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Scope and Limits of the Claim}{11}{subsection.2.4.1}%
+\contentsline {section}{\numberline {2.5}Feasibility Study and Bill of Materials}{12}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Technical Feasibility}{12}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Economic Feasibility}{13}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Operational Feasibility}{13}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.4}Bill of Materials}{13}{subsection.2.5.4}%
+\contentsline {section}{\numberline {2.6}Selected Hardware and Software Stack}{14}{section.2.6}%
+\contentsline {chapter}{\numberline {3}System Requirements and Analysis}{15}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Functional Requirements}{15}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Non-Functional Requirements}{15}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Hardware and Software Specifications}{16}{section.3.3}%
+\contentsline {section}{\numberline {3.4}RFID Identification Principle and Access Rules}{16}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}RFID Identification}{16}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Access Validation Rules}{17}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Operational Modes and Execution Lifecycle}{17}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Gate Automation}{17}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Operating Modes}{17}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Execution Lifecycle}{18}{subsection.3.5.3}%
+\contentsline {chapter}{\numberline {4}System Architecture and Detailed Design}{20}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Hardware Circuit Design and GPIO Pin Allocation}{20}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}ESP32 Configuration}{20}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}MFRC522 Interfacing and SPI}{20}{subsection.4.1.2}%
+\contentsline {paragraph}{Voltage and logic levels.}{20}{paragraph*.17}%
+\contentsline {subsection}{\numberline {4.1.3}Servo, LED and Buzzer Connections}{21}{subsection.4.1.3}%
+\contentsline {paragraph}{Servo power and common ground.}{21}{paragraph*.19}%
+\contentsline {paragraph}{Pin-choice notes.}{21}{paragraph*.20}%
+\contentsline {subsection}{\numberline {4.1.4}Hardware Block Diagram}{21}{subsection.4.1.4}%
+\contentsline {subsection}{\numberline {4.1.5}Component Layout and Complete Circuit Diagram}{22}{subsection.4.1.5}%
+\contentsline {section}{\numberline {4.2}WebSocket Communication Protocol and Firmware Architecture}{22}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Protocol}{22}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Authentication, Timeouts and Disconnection}{23}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Firmware Architecture}{23}{subsection.4.2.3}%
+\contentsline {section}{\numberline {4.3}System Use Case Modeling}{24}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Data Flow Diagrams (Level 0 and Level 1)}{24}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Entity-Relationship and Database Schema}{24}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Access Attempt Sequence and Real-Time Communication}{26}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Real-Time Communication}{27}{subsection.4.6.1}%
+\contentsline {section}{\numberline {4.7}Web Dashboard Interface and Multi-Modal Feedback}{27}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Dashboard Design}{27}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Feedback at the Gate}{28}{subsection.4.7.2}%
+\contentsline {section}{\numberline {4.8}Software Modules}{28}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}Module 1: Administrator Authentication Module}{28}{subsection.4.8.1}%
+\contentsline {subsection}{\numberline {4.8.2}Module 2: RFID Card Detection Module}{29}{subsection.4.8.2}%
+\contentsline {subsection}{\numberline {4.8.3}Module 3: WebSocket Communication Module}{29}{subsection.4.8.3}%
+\contentsline {subsection}{\numberline {4.8.4}Module 4: RFID Card Registration Module}{30}{subsection.4.8.4}%
+\contentsline {subsection}{\numberline {4.8.5}Module 5: Access Permission Management Module}{30}{subsection.4.8.5}%
+\contentsline {subsection}{\numberline {4.8.6}Module 6: Access Validation Module}{30}{subsection.4.8.6}%
+\contentsline {subsection}{\numberline {4.8.7}Module 7: Automated Gate Control Module}{30}{subsection.4.8.7}%
+\contentsline {subsection}{\numberline {4.8.8}Module 8: Database Management Module}{31}{subsection.4.8.8}%
+\contentsline {subsection}{\numberline {4.8.9}Module 9: Access Logging and Monitoring Module}{31}{subsection.4.8.9}%
+\contentsline {subsection}{\numberline {4.8.10}Module 10: Web Dashboard Module}{31}{subsection.4.8.10}%
+\contentsline {subsection}{\numberline {4.8.11}Module 11: Real-Time Notification Module}{31}{subsection.4.8.11}%
+\contentsline {subsection}{\numberline {4.8.12}Module 12: Error Handling and Device Monitoring Module}{32}{subsection.4.8.12}%
+\contentsline {chapter}{\numberline {5}Implementation}{33}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Embedded ESP32 Firmware (\texttt {esp32\_gate.ino})}{33}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Backend: Device Link, Validation and REST API}{36}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Web Dashboard}{37}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Build, Upload and Deployment Workflow}{37}{section.5.4}%
+\contentsline {chapter}{\numberline {6}System Testing and Results}{39}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Verification Strategy and Test Setup}{39}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Automated Test Results}{39}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Hardware Verification}{39}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Functional and System Test Cases}{40}{section.6.4}%
+\contentsline {section}{\numberline {6.5}Database, Network and Resilience Tests}{40}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Web Dashboard Screenshots}{41}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Performance Evaluation and Discussion}{41}{section.6.7}%
+\contentsline {chapter}{\numberline {7}Conclusion and Future Enhancements}{43}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Summary of Work and Technical Contributions}{43}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Observed Engineering Limitations}{43}{section.7.2}%
+\contentsline {section}{\numberline {7.3}Scope for Future Enhancements}{44}{section.7.3}%
+\contentsline {chapter}{References}{45}{section*.39}%
+\booltrue {inapx}
+\contentsline {chapter}{\numberline {A}Data Sheets of Main Components}{47}{chapter.A}%
+\contentsline {chapter}{\numberline {B}Software Read Me and Public-Domain Software Used}{48}{chapter.B}%
+\contentsline {section}{\numberline {B.1}Read Me Summary}{48}{section.B.1}%
+\contentsline {section}{\numberline {B.2}Public-Domain Software Used}{48}{section.B.2}%

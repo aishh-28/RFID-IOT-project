@@ -1,24 +1,25 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Comparative literature review}}{10}{table.2.1}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Comparison between typical basic RFID prototypes and the proposed system}}{14}{table.caption.8}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces Bill of materials: hardware components}}{15}{table.caption.9}%
-\contentsline {table}{\numberline {2.4}{\ignorespaces Selected software stack}}{16}{table.caption.10}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparative literature review}}{8}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Comparison between typical basic RFID prototypes and the proposed system}}{12}{table.caption.10}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Bill of materials: hardware components}}{13}{table.caption.11}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Selected software stack}}{14}{table.caption.12}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces Specifications of the main hardware components}}{18}{table.caption.11}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces Specifications of the main hardware components}}{16}{table.caption.13}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces MFRC522 to Arduino Uno pin mapping}}{23}{table.caption.14}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Other peripheral connections (proposed)}}{24}{table.caption.16}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Serial message protocol}}{27}{table.caption.21}%
-\contentsline {table}{\numberline {4.4}{\ignorespaces Table \texttt {cards}}}{30}{table.caption.25}%
-\contentsline {table}{\numberline {4.5}{\ignorespaces Table \texttt {access\_logs}}}{30}{table.caption.26}%
-\contentsline {table}{\numberline {4.6}{\ignorespaces REST API}}{33}{table.caption.29}%
-\contentsline {table}{\numberline {4.7}{\ignorespaces LED and buzzer feedback}}{33}{table.caption.30}%
-\addvspace {10\p@ }
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Hardware verification checklist (to be completed with observed results)}}{46}{table.caption.31}%
-\contentsline {table}{\numberline {6.2}{\ignorespaces Sample system test cases (to be filled with observed results)}}{46}{table.caption.32}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces MFRC522 to ESP32 pin mapping}}{20}{table.caption.16}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Other peripheral connections}}{21}{table.caption.18}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces WebSocket message protocol}}{23}{table.caption.23}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Table \texttt {cards}}}{26}{table.caption.27}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Table \texttt {access\_logs}}}{26}{table.caption.28}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces REST API}}{29}{table.caption.31}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces LED and buzzer feedback}}{29}{table.caption.32}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Automated end-to-end test results}}{39}{table.caption.33}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Hardware verification checklist (to be completed with observed results)}}{40}{table.caption.34}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Sample system test cases (to be filled with observed results)}}{40}{table.caption.35}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Public-domain software, source websites and modules (verify versions and licences before submission)}}{55}{table.caption.38}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Public-domain software, source websites and modules (verify versions and licences before submission)}}{49}{table.caption.41}%

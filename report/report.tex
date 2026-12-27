@@ -2,61 +2,119 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{mathptmx}\usepackage[titles]{tocloft}\usepackage{courier}\usepackage{etoolbox}\usepackage[explicit]{titlesec}
-\usepackage[a4paper,left=1.5in,right=1in,top=1in,bottom=1in]{geometry}
+\usepackage{mathptmx}\usepackage{courier}\usepackage{etoolbox}\usepackage[explicit]{titlesec}
+\usepackage[a4paper,left=1.5in,right=1in,top=1in,bottom=1in,headheight=17pt,headsep=20pt,footskip=36pt]{geometry}
 \usepackage{setspace}
 \usepackage{fancyhdr}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage{colortbl}
 \usepackage{pdflscape}
 \usepackage{enumitem}
+\setlist{itemsep=3pt,parsep=0pt} % compact bullet and numbered lists
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{caption}
 \usepackage{listings}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,calc,shapes.misc}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\usepackage[hidelinks]{hyperref}
 
-% ================= PAGE BORDER SWITCH =================
-% Change \borderstrue to \bordersfalse to turn page borders OFF.
+% ================= DOUBLE PAGE BORDER (front pages only) =================
 \newif\ifborders
-\borderstrue
-% ======================================================
+\borderstrue   % switched off just before Chapter 1
 \usepackage{eso-pic}
+% #1 = distance from the paper edge, #2 = line thickness
+\newcommand{\pageframe}[2]{%
+  \put(#1,#1){\rule{\dimexpr\paperwidth-#1-#1\relax}{#2}}%
+  \put(#1,\dimexpr\paperheight-#1-#2\relax){\rule{\dimexpr\paperwidth-#1-#1\relax}{#2}}%
+  \put(#1,#1){\rule{#2}{\dimexpr\paperheight-#1-#1\relax}}%
+  \put(\dimexpr\paperwidth-#1-#2\relax,#1){\rule{#2}{\dimexpr\paperheight-#1-#1\relax}}}
 \AddToShipoutPictureBG{%
   \ifborders
-    \AtPageLowerLeft{\put(\LenToUnit{1.5cm},\LenToUnit{1.5cm}){\linethickness{0.8pt}\framebox(\LenToUnit{\dimexpr\paperwidth-3cm\relax},\LenToUnit{\dimexpr\paperheight-3cm\relax}){}}}%
+    \AtPageLowerLeft{\pageframe{24bp}{3bp}\pageframe{30bp}{3bp}}%
   \fi}
-\setstretch{1.5}\emergencystretch=3em
+\setstretch{1.25}\emergencystretch=3em
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
-\captionsetup{font=small,labelfont=bf}
-% compact index (contents / lists)
-\setlength{\cftbeforechapskip}{4pt}
-\setlength{\cftbeforesecskip}{0pt}
-\setlength{\cftbeforesubsecskip}{0pt}
-\setlength{\cftbeforefigskip}{0pt}
-\setlength{\cftbeforetabskip}{0pt}
+\captionsetup{font={normalsize,bf},labelsep=space}
 \renewcommand{\figurename}{Fig.}
-\renewcommand{\contentsname}{Table of Contents}
 \renewcommand{\bibname}{References}
 \AtBeginEnvironment{tabular}{\setstretch{1.1}}
 \AtBeginEnvironment{tabularx}{\setstretch{1.1}}
-% ---- headings as per college guidelines ----
-\titleformat{\chapter}[display]{\centering\fontsize{16}{20}\bfseries}{\fontsize{14}{18}\selectfont Chapter \thechapter}{6pt}{\fontsize{16}{20}\selectfont #1}
-\titleformat{name=\chapter,numberless}[display]{\centering\fontsize{16}{20}\bfseries}{}{0pt}{\fontsize{16}{20}\selectfont #1}
-\titlespacing*{\chapter}{0pt}{0pt}{18pt}
-\titleformat{\section}{\fontsize{14}{17}\bfseries}{\thesection}{1em}{#1}
-\titleformat{\subsection}{\fontsize{12}{15}\bfseries}{\thesubsection}{1em}{#1}
-\titleformat{\subsubsection}{\fontsize{12}{15}\bfseries}{\thesubsubsection}{1em}{#1}
+% ---- headings ----
+\titleformat{\chapter}[display]{\setstretch{1.0}\centering\fontsize{16}{20}\selectfont\bfseries}{\MakeUppercase{\chaptertitlename}\ \thechapter}{0pt}{\fontsize{14}{18}\selectfont\MakeUppercase{#1}}
+\titleformat{name=\chapter,numberless}[display]{\centering\fontsize{16}{20}\bfseries}{}{0pt}{\MakeUppercase{#1}}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+\titleformat{\section}{\fontsize{14}{17}\bfseries}{\thesection}{0.5em}{#1}
+\titleformat{\subsection}{\fontsize{12}{15}\bfseries}{\thesubsection}{0.5em}{#1}
+\titleformat{\subsubsection}{\fontsize{12}{15}\bfseries}{\thesubsubsection}{0.5em}{#1}
 
-\pagestyle{fancy}
-\fancyhf{}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0pt}
+% ---- header and footer ----
+\definecolor{maroon}{HTML}{8B0000}
+\definecolor{tablehead}{HTML}{D9E2F3}
+% front pages: page number only, inside the border
+\fancypagestyle{front}{\fancyhf{}\fancyfoot[R]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
+% chapters onwards: title on top, year / department / page number below
+\fancypagestyle{body}{\fancyhf{}%
+  \fancyhead[C]{\small\bfseries\proj}%
+  \fancyfoot[L]{\small 2026-27}\fancyfoot[C]{\small Dept of BCA}\fancyfoot[R]{\thepage}%
+  \renewcommand{\headrulewidth}{2.5pt}\renewcommand{\footrulewidth}{2.5pt}%
+  \renewcommand{\headrule}{{\color{maroon}\hrule width\headwidth height\headrulewidth}}%
+  \renewcommand{\footrule}{{\color{maroon}\hrule width\headwidth height\footrulewidth}\vskip 5pt}}
+% chapter opening pages use the "plain" style, so point it at the same design
+\makeatletter
+\newcommand{\usestyle}[1]{\pagestyle{#1}\expandafter\let\expandafter\ps@plain\csname ps@#1\endcsname}
+\makeatother
+
+% ---- underlined heading used on the front pages ----
+\newcommand{\underhead}[1]{\begin{center}\fontsize{16}{20}\selectfont\bfseries\underline{\MakeUppercase{#1}}\end{center}}
+\newcommand{\tocmark}[1]{\phantomsection\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\fronthead}[1]{\clearpage\tocmark{#1}\underhead{#1}}
+
+% ---- contents and lists drawn as ruled tables ----
+\makeatletter
+\newbool{inapx}
+\def\splitnum\numberline#1#2\@nil{\def\entrynum{#1}\def\entrytitle{#2}}
+\def\splitentry#1{\def\entrynum{}\def\entrytitle{#1}\in@{\numberline}{#1}\ifin@\splitnum#1\@nil\fi}
+\def\addrow#1{\xappto\listrows{#1\noexpand\tabularnewline\noexpand\hline}}
+\def\gatherline#1#2#3#4{%
+  \splitentry{#2}%
+  \def\kind{#1}%
+  \ifdefstring{\kind}{chapter}{%
+    \ifboolexpr{bool{inapx} and not test {\ifdefempty{\entrynum}}}{%
+      \addrow{&\noexpand\bfseries\noexpand\MakeUppercase{Appendix \expandonce\entrynum: \expandonce\entrytitle}&\noexpand\bfseries\noexpand\hyperlink{#4}{#3}}}{%
+      \addrow{\noexpand\bfseries\expandonce\entrynum&\noexpand\bfseries\noexpand\MakeUppercase{\expandonce\entrytitle}&\noexpand\bfseries\noexpand\hyperlink{#4}{#3}}}}{}%
+  \ifdefstring{\kind}{section}{\addrow{\expandonce\entrynum&\expandonce\entrytitle&\noexpand\hyperlink{#4}{#3}}}{}%
+  \ifdefstring{\kind}{figure}{\addrow{\expandonce\entrynum&\expandonce\entrytitle&\noexpand\hyperlink{#4}{#3}}}{}%
+  \ifdefstring{\kind}{table}{\addrow{\expandonce\entrynum&\expandonce\entrytitle&\noexpand\hyperlink{#4}{#3}}}{}}
+% #1 = toc / lof / lot : collect the rows, then reopen the file for writing
+\def\gatherlist#1{%
+  \gdef\listrows{}%
+  \begingroup\makeatletter
+    \let\contentsline\gatherline
+    \let\addvspace\@gobble
+    \@input{\jobname.#1}%
+  \endgroup
+  \if@filesw
+    \expandafter\newwrite\csname tf@#1\endcsname
+    \immediate\openout\csname tf@#1\endcsname\jobname.#1\relax
+  \fi}
+\makeatother
+\newlength{\titlecol}
+% #1 = first column width, #2-#4 = column headings
+\newcommand{\listtable}[4]{%
+  \setlength{\titlecol}{\dimexpr\textwidth-#1-1.9cm-6\tabcolsep-4\arrayrulewidth\relax}%
+  {\small\setstretch{1.0}\renewcommand{\arraystretch}{1.3}\setlength{\LTpre}{0pt}%
+  \begin{longtable}{|>{\centering\arraybackslash}p{#1}|>{\raggedright\arraybackslash}p{\titlecol}|>{\centering\arraybackslash}p{1.9cm}|}
+  \hline\rowcolor{tablehead}
+  \centering\arraybackslash\bfseries #2 & \centering\arraybackslash\bfseries #3 & \bfseries #4\tabularnewline\hline
+  \endhead
+  \listrows
+  \end{longtable}}}
 
 % ---------- listings ----------
 \definecolor{codegray}{gray}{0.95}
@@ -89,180 +147,198 @@
 \newcommand{\logo}[3]{\IfFileExists{#1}{\includegraphics[height=#2]{#1}}{\fbox{\parbox[c][#2][c]{#2}{\centering\scriptsize [#3\\placeholder]}}}}
 \newcommand{\shot}[3]{\begin{figure}[h]\centering\IfFileExists{#1}{\includegraphics[width=0.95\textwidth]{#1}}{\fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering\small [Insert screenshot: \detokenize{#1}]}}}\caption{#2}\label{#3}\end{figure}}
 \newcommand{\proj}{IoT-Based Smart Access Control System with Real-Time Monitoring}
+\newcommand{\projcaps}{IoT-BASED SMART ACCESS CONTROL SYSTEM WITH REAL-TIME MONITORING}
 
+\frenchspacing % no extra space after full stops (e.g. "Dr. T.")
 \begin{document}
 
 % =====================================================================
 %  COVER PAGE
 % =====================================================================
+\pagenumbering{Alph}
 \begin{titlepage}
 \thispagestyle{empty}
 \centering
-\fontfamily{ptm}\selectfont
-\setstretch{1.0}
-\vspace*{0.2cm}
-\logo{logo_vtu.png}{2.6cm}{VTU logo}\\[0.5cm]
-{\large\bfseries A PROJECT REPORT ON}\\[0.5cm]
-{\large\bfseries IoT-Based Smart Access Control System with Real-Time Monitoring}\\[0.5cm]
-{\normalsize\bfseries Submitted in partial fulfillment of the requirements for the award of the degree of}\\[0.5cm]
-{\Large\bfseries BACHELOR OF COMPUTER APPLICATIONS}\\[0.3cm]
-{\bfseries In}\\[0.3cm]
-{\Large\bfseries Computer Applications}\\[0.8cm]
-{\bfseries\itshape Submitted by}\\[0.2cm]
-{\bfseries Aishwarya J}\\{\bfseries 1RR24BC001}\\[0.8cm]
-{\bfseries Under the Guidance of\\{}Dr. T. Subbuaraj\\{}HOD\\Department of Bachelor of Computer Applications}\\[0.8cm]
-\logo{logo_college.png}{2.6cm}{College logo}\\[0.5cm]
-{\large\bfseries RAJARAJESWARI COLLEGE OF ENGINEERING}\\[2pt]
-{\small (An Autonomous Institution Under Visvesvaraya Technological University, Belagavi)}\\[2pt]
-{\bfseries 14, Ramohalli Cross, Kumbalagodu, Bengaluru -- 560074.}\\[2pt]
-{\bfseries 2026--2027}
+\setstretch{1.15}
+\setlength{\parskip}{0pt}
+{\fontsize{16}{20}\selectfont\bfseries VISVESVARAYA TECHNOLOGICAL UNIVERSITY\par}
+{\bfseries JNANA SANGAMA, BELAGAVI -- 590018\par}
+\vspace{0.35cm}
+\logo{logo_vtu.png}{2.6cm}{VTU logo}\par
+\vspace{0.35cm}
+{\fontsize{14}{18}\selectfont\bfseries PROJECT REPORT ON\par}
+\vspace{0.45cm}
+{\fontsize{14}{18}\selectfont\bfseries ``\projcaps''\par}
+\vspace{0.55cm}
+{Submitted in partial fulfillment of the requirements for the award of the degree of\par}
+\vspace{0.25cm}
+{\fontsize{16}{20}\selectfont\bfseries BACHELOR OF COMPUTER APPLICATIONS\par}
+\vspace{0.3cm}
+{\bfseries Submitted by\par}
+\vspace{0.15cm}
+{\fontsize{14}{18}\selectfont\bfseries AISHWARYA J\par}
+{\bfseries 1RR24BC001\par}
+\vspace{0.4cm}
+{\bfseries Under the Guidance of\par}
+\vspace{0.15cm}
+{\bfseries\setstretch{1.3} Dr. T. Subbuaraj\\HOD\\Department of Bachelor of Computer Applications\\RRCE\par}
+\vspace{0.4cm}
+\logo{logo_college.png}{2.6cm}{College logo}\par
+\vspace{0.35cm}
+{\fontsize{14}{18}\selectfont\bfseries RAJARAJESWARI COLLEGE OF ENGINEERING\par}
+\vspace{0.1cm}
+{(An Autonomous Institution under Visvesvaraya Technological University, Belagavi)\par}
+\vspace{0.1cm}
+{\bfseries \#14, Ramohalli Cross, Kumbalagodu, Mysore Road, Bengaluru -- 560074\par}
+\vspace{0.1cm}
+{\bfseries Academic Year: 2026--2027\par}
 \end{titlepage}
+
 \pagenumbering{roman}
+\usestyle{front}
+\setlength{\footskip}{16pt}
 
 % ---------- Certificate ----------
-\newpage\thispagestyle{empty}
+\tocmark{Certificate}
 \begin{center}
-\logo{logo_college.png}{2.6cm}{College logo}\\[0.5cm]
-\fontfamily{ptm}\selectfont
-{\Large\bfseries RAJARAJESWARI COLLEGE OF ENGINEERING}\\[2pt]
-{\footnotesize (An Autonomous Institution Under Visvesvaraya Technological University, Belagavi)}\\[2pt]
-{\footnotesize\bfseries \#14, Ramohalli Cross, Kumbalgodu, Mysore Road, Bengaluru -- 560074}\\[6pt]
-{\large\bfseries Department of Bachelor of Computer Applications}\\[1.2cm]
-{\bfseries CERTIFICATE}
+\setstretch{1.15}
+{\fontsize{15}{19}\selectfont\bfseries RAJARAJESWARI COLLEGE OF ENGINEERING}\\
+{\footnotesize\bfseries (An Autonomous Institution under Visvesvaraya Technological University, Belagavi)}\\
+{\footnotesize\bfseries \#14, Ramohalli Cross, Kumbalagodu, Mysore Road, Bengaluru -- 560074}\\
+{\bfseries Department of Bachelor of Computer Applications}\\[0.4cm]
+\logo{logo_college.png}{2.2cm}{College logo}
 \end{center}
-\fontfamily{ptm}\selectfont
-\setstretch{1.8}
-\noindent This is to certify that the project report entitled \textbf{``IoT-Based Smart Access Control System with Real-Time Monitoring''} submitted by \textbf{Aishwarya J} \textbf{1RR24BC001} to the Visvesvaraya Technological University, Belagavi, in partial fulfilment for the award of the degree of Bachelor of Computer Applications is a bonafide record of project work carried out by him/her under my supervision. The contents of this report, in full or in parts, have not been submitted to any other Institution or University for the award of any degree.
-\setstretch{1.5}
-\vspace{0.8cm}
+\vspace{-1cm}\underhead{Certificate}\vspace{-0.2cm}
+{
+This is to certify that the project report entitled \textbf{``\projcaps''} submitted by \textbf{AISHWARYA J} (USN: \textbf{1RR24BC001}), a student of 5th Semester Bachelor of Computer Applications (BCA), to the Visvesvaraya Technological University, Belagavi, in partial fulfilment of the award of the degree of \textbf{Bachelor of Computer Applications}, is a bonafide record of project work carried out under my supervision during the academic year 2026--2027. The contents of this report, in full or in part, have not been submitted to any other institution or university for the award of any degree.\par}
 
-\noindent
-\begin{tabularx}{\textwidth}{@{}X>{\raggedleft\arraybackslash}X@{}}
+\vspace{0.7cm}
+{\setstretch{1.1}\setlength{\parskip}{0pt}%
+\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.48\textwidth}@{\hspace{0.04\textwidth}}>{\raggedright\arraybackslash}p{0.48\textwidth}@{}}
+\textbf{Signature of the Project Coordinator} & \textbf{Signature of the Guide}\\[0.45cm]
+Name: \dotfill & Dr. T. Subbuaraj\\
+Department of Computer Applications & HOD\\
+RRCE, Bengaluru & Department of Computer Applications\\
+ & RRCE, Bengaluru\\[0.45cm]
+\textbf{Signature of the HOD (with seal)} & \textbf{Signature of the Principal}\\[0.45cm]
+Dr. T. Subbuaraj & Dr. R. Balakrishna\\
+HOD & Principal\\
+RRCE, Bengaluru & RRCE, Bengaluru\\
+\end{tabular}\par}
+\vspace{0.1cm}
+\begin{center}\bfseries EXTERNAL VIVA-VOCE\end{center}
+\textbf{Name and Signature of the Examiners with date}
 
-\shortstack[c]{
-    \textbf{Name and Signature}\\
-    of the Guide\\
-    Dr. T. Subbuaraj
-}
-&
-\shortstack[c]{
-    \textbf{Name and Signature}\\
-    of the Project Coordinator
-}
-\\[1.3cm]
+\smallskip
+1.\ \makebox[6.5cm]{\dotfill}\hspace{1.2cm}\makebox[4.8cm]{\dotfill}
 
-\shortstack[c]{
-    \textbf{Name and Signature}\\
-    of the HoD with seal\\
-    Dr. T. Subbuaraj
-}
-&
-\shortstack[c]{
-    \textbf{Signature of the Principal}\\
-    with seal\\
-    Dr. R. Balakrishna
-}
-
-\end{tabularx}
-\par\vspace{1.6cm}
-\noindent\textbf{External Viva-Voce}\\
-Name of the Internal and External examiners \hfill Signature with date\\[0.6cm]
-1.\\
-2.
+2.\ \makebox[6.5cm]{\dotfill}\hspace{1.2cm}\makebox[4.8cm]{\dotfill}
 
 % ---------- Declaration ----------
-\newpage\thispagestyle{empty}
-\begin{center}
-\logo{logo_college.png}{2.6cm}{College logo}\\[0.5cm]
-\fontfamily{ptm}\selectfont
-{\Large\bfseries RAJARAJESWARI COLLEGE OF ENGINEERING}\\[2pt]
-{\footnotesize (An Autonomous Institution Under Visvesvaraya Technological University, Belagavi)}\\[2pt]
-{\footnotesize\bfseries \#14, Ramohalli Cross, Kumbalgodu, Mysore Road, Bengaluru -- 560074}\\[6pt]
-{\large\bfseries Department of Bachelor of Computer Applications}\\[1.2cm]
-{\bfseries DECLARATION}
-\end{center}
-\fontfamily{ptm}\selectfont
-\setstretch{1.8}
-\noindent I declare that this project report titled \textbf{``IoT-Based Smart Access Control System with Real-Time Monitoring''} submitted in partial fulfillment of the degree of Bachelor of Computer Applications is a record of original work carried out by me under the supervision of \textbf{Dr. T. Subbuaraj}, and has not formed the basis for the award of any other degree, in this or any other Institution or University. In keeping with the ethical practice in reporting scientific information, due acknowledgement has been made wherever the findings of others have been cited.
-\setstretch{1.5}
-\vspace{1.5cm}
-
-\noindent\textbf{Name of the student} \hfill \textbf{Signature}\\[0.8cm]
-1.\ AISHWARYA J \hfill \rule{4cm}{0.4pt}\\
-\hspace*{1.2em}1RR24BC001
-\newpage
-
-\rmfamily
-\chapter*{Acknowledgements}
-I express my sincere gratitude to the Principal, \textbf{Dr. R. Balakrishna}, and the Head of the Department of Bachelor of Computer Applications, \textbf{Dr. T. Subbuaraj}, of Rajarajeswari College of Engineering, Bengaluru, for providing the facilities and an encouraging environment for this project.
-
-I am thankful to my project guide, \textbf{Dr. T. Subbuaraj}, for their valuable guidance, suggestions and constant support throughout the work.
-
-I also acknowledge the open-source and public-domain software used in this project: the Arduino IDE and the MFRC522 library for Arduino, Node.js, Express.js, the SerialPort library, better-sqlite3 and SQLite, and Socket.IO. Their source websites and the modules used are listed in Appendix~B.
-
-Finally, I thank my family and friends for their encouragement and support.
+\fronthead{Declaration}
+I declare that this project report titled \textbf{``\projcaps''}, submitted in partial fulfillment of the degree of Bachelor of Computer Applications, is a record of original work carried out by me under the supervision of \textbf{Dr. T. Subbuaraj}, Department of Computer Applications, Rajarajeswari College of Engineering, Bengaluru, and has not formed the basis for the award of any other degree in this or any other institution or university. In keeping with the ethical practice in reporting scientific information, due acknowledgements have been made wherever the findings of others have been cited.
 
 \vspace{1cm}
-\begin{flushright}\textbf{Aishwarya J}\\\textbf{1RR24BC001}\end{flushright}
-\clearpage
-\chapter*{Abstract}
-{\setstretch{1.2}\small
+
+\noindent\textbf{Signature of the Student}\hfill
+\makebox[3cm][l]{Date:}\par
+\vspace{-0.25cm}
+
+\noindent AISHWARYA J\hfill
+\makebox[3cm][l]{Place: Bengaluru}\par
+\vspace{-0.25cm}
+
+\noindent USN: 1RR24BC001
+
+% ---------- Acknowledgement ----------
+\fronthead{Acknowledgement}
+{The successful completion of this project would not have been possible without the guidance, facilities and encouragement of many people, and I take this opportunity to thank them.
+
+I express my respectful gratitude to our Chairman, \textbf{Dr. A.C. Shanmugam}, and the management of Rajarajeswari College of Engineering for providing an excellent academic environment.
+
+I sincerely thank our Principal, \textbf{Dr. R. Balakrishna}, for his constant encouragement and support for student projects.
+
+I am grateful to \textbf{Dr. T. Subbuaraj}, Head of the Department and my project guide, for his valuable suggestions, for providing the laboratory facilities needed for this work, and for his guidance, patience and timely feedback at every stage of this project.
+
+I thank the project coordinator, the teaching and non-teaching staff of the department, and the maintainers of the Arduino IDE, the Arduino-ESP32 core, the MFRC522, ESP32Servo and WebSockets libraries, Node.js, Express.js, the ws library, better-sqlite3, SQLite and Socket.IO, whose public software was used in this project. Finally, I thank my parents, friends and classmates for their constant support and motivation.\par}
+
+\vspace{0.5cm}
+\begin{flushright}\setstretch{1.1}\textbf{AISHWARYA J}\\\textbf{(1RR24BC001)}\end{flushright}
+
+% ---------- Abstract ----------
+\fronthead{Abstract}
+{
 Controlling who may enter a restricted area is a basic requirement of homes, hostels, laboratories, parking facilities and small offices. Traditional mechanical locks and keys are easily duplicated, hard to revoke once lost, and leave no record of who entered and when. Radio Frequency Identification (RFID) addresses these weaknesses by letting a person present a card or tag that carries a unique identifier (UID), which a reader can verify without physical contact.
 
-This project presents a low-cost RFID-based smart gate access control system that combines embedded hardware, serial communication, a local database and web technologies. An Arduino Uno reads 13.56~MHz RFID cards and key-fob tags through an MFRC522 reader and drives an SG90 servo motor that operates a prototype gate, together with LED and buzzer feedback. Unlike basic prototypes that hardcode authorized UIDs in the microcontroller source, the Arduino here only forwards each scanned UID over a USB serial link to a Node.js and Express.js backend running on a laptop. The backend validates the UID against a SQLite database accessed through better-sqlite3 and returns an \texttt{ALLOW} or \texttt{DENY} command. Every attempt, successful or not, is stored with its UID, status, reason and timestamp.
+This project presents a low-cost RFID-based smart gate access control system that combines embedded hardware, Wi-Fi communication, a local database and web technologies. An ESP32 microcontroller reads 13.56~MHz RFID cards and key-fob tags through an MFRC522 reader and drives an SG90 servo motor that operates a prototype gate, with LED and buzzer feedback. Unlike basic prototypes that hardcode authorized UIDs in the microcontroller source, the ESP32 only forwards each scanned UID over a WebSocket connection on the local Wi-Fi network to a Node.js and Express.js backend running on a laptop. The backend validates the UID against a SQLite database and returns an \texttt{ALLOW} or \texttt{DENY} command. Every attempt is stored with its UID, status, reason and timestamp.
 
-A browser-based administration dashboard lets administrators register cards, assign holder names, grant or revoke permissions, delete cards, search records, view access history and open or close the gate manually. Socket.IO pushes live scan events, gate status and Arduino connection state to the dashboard. The system runs entirely on a local machine without internet, cloud services or a Wi-Fi module, and it keeps the gate closed if the backend is unavailable. Permissions change instantly without reprogramming the microcontroller.
+A browser-based administration dashboard lets administrators register cards, assign holder names, grant or revoke permissions, delete cards, search records, view access history and open or close the gate manually. Socket.IO pushes live scan events, gate state and device connection status to the dashboard. The ESP32 authenticates to the server with a secret device token, and the system needs only a local Wi-Fi network, with no internet or cloud service. The gate stays closed if the backend is unreachable or does not answer in time.
 
 The system is intended as a practical and extensible foundation for educational, small-scale and prototype access control deployments.
 
-\medskip
-\noindent\textbf{Keywords:} RFID, Access Control, Arduino Uno, MFRC522, Node.js, Express.js, SQLite, Serial Communication, Socket.IO, Embedded Systems, Smart Gate.}
+\noindent\textbf{Keywords:} RFID, Access Control, ESP32, MFRC522, Wi-Fi, WebSocket, Node.js, Express.js, SQLite, Socket.IO, Embedded Systems, Smart Gate.\par}
 
+% ---------- Contents and lists ----------
+\fronthead{Table of Contents}
+\gatherlist{toc}
+\listtable{1.9cm}{Chapter / Section}{Title}{Page No.}
+
+\fronthead{List of Figures}
+\gatherlist{lof}
+\listtable{1.9cm}{Fig. No.}{Caption}{Page No.}
+
+\fronthead{List of Tables}
+\gatherlist{lot}
+\listtable{1.9cm}{Table No.}{Caption}{Page No.}
+
+\fronthead{List of Abbreviations}
+{\setstretch{1.0}\renewcommand{\arraystretch}{1.45}\setlength{\LTpre}{0pt}%
+\begin{longtable}{|p{4cm}|p{\dimexpr\textwidth-4cm-4\tabcolsep-3\arrayrulewidth\relax}|}
+\hline\rowcolor{tablehead}
+\textbf{ABBREVIATION} & \textbf{FULL FORM / MEANING}\\\hline
+\endhead
+API & Application Programming Interface\\\hline
+BOM & Bill of Materials\\\hline
+CRUD & Create, Read, Update, Delete\\\hline
+DFD & Data Flow Diagram\\\hline
+ER & Entity Relationship\\\hline
+ESP32 & Espressif 32-bit Wi-Fi and Bluetooth microcontroller\\\hline
+GPIO & General Purpose Input/Output\\\hline
+HTTP & Hypertext Transfer Protocol\\\hline
+IoT & Internet of Things\\\hline
+IP & Internet Protocol\\\hline
+JSON & JavaScript Object Notation\\\hline
+LED & Light Emitting Diode\\\hline
+PWM & Pulse Width Modulation\\\hline
+RBAC & Role-Based Access Control\\\hline
+REST & Representational State Transfer\\\hline
+RFID & Radio Frequency Identification\\\hline
+SPI & Serial Peripheral Interface\\\hline
+SSID & Service Set Identifier (Wi-Fi network name)\\\hline
+SQL & Structured Query Language\\\hline
+UART & Universal Asynchronous Receiver/Transmitter\\\hline
+UID & Unique Identifier\\\hline
+USB & Universal Serial Bus\\\hline
+\end{longtable}}
 \clearpage
-{\singlespacing\tableofcontents}
-\clearpage
-{\singlespacing\listoffigures}
-\clearpage
-{\singlespacing\listoftables}
-\clearpage
-\chapter*{Abbreviations}
-\begin{tabular}{@{}ll@{}}
-RFID & Radio Frequency Identification\\
-UID & Unique Identifier\\
-SPI & Serial Peripheral Interface\\
-UART & Universal Asynchronous Receiver/Transmitter\\
-USB & Universal Serial Bus\\
-PWM & Pulse Width Modulation\\
-LED & Light Emitting Diode\\
-REST & Representational State Transfer\\
-API & Application Programming Interface\\
-DFD & Data Flow Diagram\\
-ER & Entity Relationship\\
-CRUD & Create, Read, Update, Delete\\
-RBAC & Role-Based Access Control\\
-IoT & Internet of Things\\
-SQL & Structured Query Language\\
-BOM & Bill of Materials\\
-JSON & JavaScript Object Notation\\
-CH340 & USB-to-serial converter chip\\
-\end{tabular}
-\clearpage
+\bordersfalse
+\setlength{\footskip}{36pt}
+\usestyle{body}
 \pagenumbering{arabic}
-
 
 \chapter{Introduction}
 
 \section{Background and Motivation}
 Controlling who may enter a restricted area is a basic requirement of homes, hostels, laboratories, parking facilities and small offices. For many years this task has been performed with mechanical locks and keys, security guards and paper visitor registers. A mechanical key carries no identity: anyone holding a copy can enter, copies are cheap to make, a lost key can be neutralised only by re-keying the lock, and the lock keeps no record of who entered and when. Paper registers are slow to maintain and easy to falsify. Electronic access control was introduced to remove these weaknesses by giving every person an electronic credential and by recording each access attempt~\cite{sandhu1996}.
 
-Radio Frequency Identification (RFID) is one of the most convenient credential technologies. A passive card or key-fob tag contains a small chip and an antenna but no battery, and it holds a Unique Identifier (UID) that a nearby reader can read without physical contact~\cite{want2006,finkenzeller2010}. Cards are inexpensive, can be issued and replaced easily, and a reader costs only a few hundred rupees. At the same time, open hardware platforms such as the Arduino~\cite{banzi2014} have made it possible for students to build working embedded prototypes with sensors and actuators.
+Radio Frequency Identification (RFID) is one of the most convenient credential technologies. A passive card or key-fob tag contains a small chip and an antenna but no battery, and it holds a Unique Identifier (UID) that a nearby reader can read without physical contact~\cite{want2006,finkenzeller2010}. Cards are inexpensive, can be issued and replaced easily, and a reader costs only a few hundred rupees. At the same time, open hardware platforms such as the Arduino~\cite{banzi2014} and the Wi-Fi capable ESP32~\cite{esp32} have made it possible for students to build working embedded prototypes with sensors and actuators.
 
-The motivation for this project comes from a limitation of the typical student RFID door-lock prototype. In such prototypes the list of authorised UIDs is written directly into the microcontroller program. Every time a person is added or removed, the program has to be edited and uploaded again; the very small memory of the microcontroller limits the number of users; and no history of access attempts is kept. A system in which the microcontroller only reads cards, and a computer holds the permission data and takes the decisions, removes these limitations and also gives the opportunity to combine embedded programming, serial communication, databases and web development in one practical project.
+The motivation for this project comes from a limitation of the typical student RFID door-lock prototype. In such prototypes the list of authorised UIDs is written directly into the microcontroller program. Every time a person is added or removed, the program has to be edited and uploaded again; the very small memory of the microcontroller limits the number of users; and no history of access attempts is kept. A system in which the microcontroller only reads cards, and a computer holds the permission data and takes the decisions, removes these limitations and also gives the opportunity to combine embedded programming, wireless communication, databases and web development in one practical project.
 
 \section{Problem Statement}
-Basic RFID access control prototypes store authorised card UIDs in the microcontroller source code, so permissions cannot be changed without reprogramming the board. They have no central place to manage users, no easy-to-use administration screen, no persistent access log and no way of watching gate activity live. Adding these features often requires extra networking hardware such as Wi-Fi or GSM modules, which raises cost and complexity.
+Basic RFID access control prototypes store authorised card UIDs in the microcontroller source code, so permissions cannot be changed without reprogramming the board. They have no central place to manage users, no easy-to-use administration screen, no persistent access log and no way of watching gate activity live. Adding these features to a basic board often requires separate Wi-Fi or GSM modules, which raises cost and wiring complexity.
 
-The problem addressed in this project is therefore to design and build a low-cost RFID gate access control system in which (i) the Arduino acts only as a card reader and gate actuator, (ii) a local Node.js server holding a SQLite database takes the access decisions, (iii) administrators can register cards and grant or revoke access instantly from a web dashboard, (iv) every access attempt is stored with its date and time and shown live, and (v) the gate stays closed whenever the server cannot be reached.
+The problem addressed in this project is therefore to design and build a low-cost RFID gate access control system in which (i) an ESP32 with built-in Wi-Fi acts only as a card reader and gate actuator, (ii) a local Node.js server holding a SQLite database takes the access decisions, (iii) administrators can register cards and grant or revoke access instantly from a web dashboard, (iv) every access attempt is stored with its date and time and shown live, and (v) the gate stays closed whenever the server cannot be reached.
 
 \section{Objectives and Scope of the Project}
 \subsection{Primary Objective}
@@ -271,35 +347,35 @@ To design and develop a low-cost, automated RFID-based gate access control syste
 \subsection{Secondary Objectives}
 \begin{enumerate}[leftmargin=*]
 \item To automate identification of people using RFID cards and key-fob tags read by an MFRC522 reader.
-\item To establish reliable bidirectional serial communication between the Arduino Uno and a Node.js backend.
+\item To establish reliable, authenticated, bidirectional WebSocket communication between the ESP32 and a Node.js backend over Wi-Fi.
 \item To develop a centralised access validation mechanism based on a database lookup of each scanned UID.
 \item To provide dynamic registration of new RFID cards with holder details through a web dashboard.
 \item To manage access permissions by granting, revoking and deleting cards without reprogramming the microcontroller.
 \item To implement automated gate control using a servo motor with automatic closing after a predefined interval.
 \item To maintain persistent access records of both successful and unsuccessful attempts in a SQLite database.
-\item To provide real-time monitoring of scans, gate status and Arduino connection state using Socket.IO.
+\item To provide real-time monitoring of scans, gate state and ESP32 connection status using Socket.IO.
 \item To develop a user-friendly, searchable web dashboard for administrators.
 \item To reduce dependence on manual gate operation and manual visitor registers.
-\item To operate without mandatory internet connectivity, cloud services or additional Wi-Fi hardware.
+\item To operate on a local Wi-Fi network without internet connectivity, cloud services or separate networking modules.
 \item To provide visual and audible feedback (LEDs and buzzer) at the gate for every access decision.
 \item To ensure fail-secure behaviour so that the gate does not open automatically when the backend is unavailable.
 \item To provide a foundation for future expansion such as multiple gates, roles, time-based rules and stronger authentication.
 \end{enumerate}
 
 \subsection{Scope of the Project}
-The project covers the design, implementation and testing of a single-gate prototype. The scope includes reading 13.56~MHz RFID cards and tags with an MFRC522 reader on an Arduino Uno, USB serial communication with a Node.js server, a SQLite database of cards and access logs, a password-protected web dashboard with live updates, and servo, LED and buzzer feedback at the gate. The system runs entirely on one laptop and needs no internet connection.
+The project covers the design, implementation and testing of a single-gate prototype. The scope includes reading 13.56~MHz RFID cards and tags with an MFRC522 reader on an ESP32, WebSocket communication over Wi-Fi with a Node.js server, a SQLite database of cards and access logs, a password-protected web dashboard with live updates, and servo, LED and buzzer feedback at the gate. The server runs on one laptop, and the system needs a local Wi-Fi network but no internet connection.
 
-The following are outside the scope of this work: encrypted or mutual card authentication (the system identifies a card only by its UID), multiple gates and user roles, battery or standalone operation without the laptop, and commercial-grade door hardware. These are discussed as future enhancements in Section~\ref{sec:future}.
+The following are outside the scope of this work: encrypted or mutual card authentication (the system identifies a card only by its UID), multiple gates and user roles, battery or standalone operation without the laptop, encrypted (WSS/HTTPS) transport, and commercial-grade door hardware. These are discussed as future enhancements in Section~\ref{sec:future}.
 
 \section{Project Description and System Architecture}
-The proposed system combines embedded hardware, serial communication, a local database and web technologies. An Arduino Uno is connected to an MFRC522 reader. When a card is brought near the reader, the Arduino reads its UID and sends it, as a line of text, over the USB cable to the laptop. A Node.js backend using the SerialPort library receives the UID and looks it up in the SQLite database. If the card is registered and authorised, the backend sends an \texttt{ALLOW} command and the Arduino turns an SG90 servo to open the prototype gate and closes it again after a fixed interval. If the card is unregistered, revoked or the lookup fails, the backend sends \texttt{DENY} and the gate stays closed. Every attempt is stored with the UID, the result, the reason and the time.
+The proposed system combines embedded hardware, Wi-Fi communication, a local database and web technologies. An ESP32 development board is connected to an MFRC522 reader. When a card is brought near the reader, the ESP32 reads its UID and sends it as a text message over a WebSocket connection to the laptop. A Node.js backend using the \texttt{ws} library receives the UID and looks it up in the SQLite database. If the card is registered and authorised, the backend sends an \texttt{ALLOW} command and the ESP32 turns an SG90 servo to open the prototype gate, closing it again after three seconds. If the card is unregistered or revoked, or the lookup fails, the backend sends \texttt{DENY} and the gate stays closed. Every attempt is stored with the UID, the result, the reason and the time.
 
-An administrator uses a web dashboard to register new cards, give each card a holder name, grant or revoke permissions, delete cards, search the card list, view the access history, watch scans as they happen and open or close the gate manually. Socket.IO pushes live scans, gate state and Arduino connection status to the dashboard. Because the permissions live in the database and not in the Arduino program, they can be changed at any time without reprogramming the board.
+An administrator uses a web dashboard to register new cards, give each card a holder name, grant or revoke permissions, delete cards, search the card list, view the access history, watch scans as they happen and open or close the gate manually. Socket.IO pushes live scans, gate state and ESP32 connection status to the dashboard. Because the permissions live in the database and not in the firmware, they can be changed at any time without reprogramming the board.
 
-The system has four layers (Figure~\ref{fig:arch}): the hardware layer (Arduino Uno, RFID reader, cards, servo, LEDs, buzzer), the communication layer (bidirectional USB serial), the application layer (Node.js/Express.js backend with validation and device logic), and the presentation and data layer (web dashboard and SQLite database). The principal communication flow is:
+The system has four layers (Figure~\ref{fig:arch}): the hardware layer (ESP32, RFID reader, cards, servo, LEDs, buzzer), the communication layer (WebSocket over Wi-Fi), the application layer (Node.js/Express.js backend with validation and device logic), and the presentation and data layer (web dashboard and SQLite database). The principal communication flow is:
 
 \begin{center}
-\small RFID Card $\rightarrow$ RFID Reader $\rightarrow$ Arduino Uno $\rightarrow$ USB Serial $\rightarrow$ Node.js Backend $\rightarrow$ SQLite $\rightarrow$ Access Decision $\rightarrow$ Arduino Uno $\rightarrow$ Servo Motor
+\small RFID Card $\rightarrow$ RFID Reader $\rightarrow$ ESP32 $\rightarrow$ Wi-Fi WebSocket $\rightarrow$ Node.js Backend $\rightarrow$ SQLite $\rightarrow$ Access Decision $\rightarrow$ ESP32 $\rightarrow$ Servo Motor
 \end{center}
 
 The backend also communicates with the dashboard through REST APIs (request/response operations such as registering a card) and Socket.IO (server-pushed live events).
@@ -308,9 +384,9 @@ The backend also communicates with the dashboard through REST APIs (request/resp
 \centering
 \begin{tikzpicture}[node distance=7mm]
 \node[box,text width=13.5cm] (L4) {\textbf{Presentation \& Data Layer}\\Web Dashboard (HTML5/CSS3/JS) \quad|\quad SQLite database (cards, access\_logs)};
-\node[box,text width=13.5cm,below=of L4] (L3) {\textbf{Application Layer}\\Node.js + Express.js: access validation, REST API, Socket.IO server, device manager};
-\node[box,text width=13.5cm,below=of L3,fill=yellow!15] (L2) {\textbf{Communication Layer}\\USB serial, 9600 baud, newline-delimited text messages};
-\node[hw,text width=13.5cm,below=of L2] (L1) {\textbf{Hardware Layer}\\Arduino Uno \quad|\quad MFRC522 reader + cards/tags \quad|\quad SG90 servo \quad|\quad LEDs \quad|\quad buzzer};
+\node[box,text width=13.5cm,below=of L4] (L3) {\textbf{Application Layer}\\Node.js + Express.js: access validation, REST API, Socket.IO server, device WebSocket};
+\node[box,text width=13.5cm,below=of L3,fill=yellow!15] (L2) {\textbf{Communication Layer}\\Wi-Fi (2.4~GHz), WebSocket path \texttt{/device}, one text message per frame};
+\node[hw,text width=13.5cm,below=of L2] (L1) {\textbf{Hardware Layer}\\ESP32 \quad|\quad MFRC522 reader + cards/tags \quad|\quad SG90 servo \quad|\quad LEDs \quad|\quad buzzer};
 \draw[arr] (L1.north) -- node[lbl,right=2pt]{SCAN:UID} (L2.south);
 \draw[arr] (L2.north) -- (L3.south);
 \draw[arr] (L3.north) -- node[lbl,right=2pt]{REST / Socket.IO / SQL} (L4.south);
@@ -322,10 +398,10 @@ The backend also communicates with the dashboard through REST APIs (request/resp
 \section{Organization of the Report}
 The remaining chapters of this report are organised as follows:
 \begin{itemize}[leftmargin=*,itemsep=0pt]
-\item \textbf{Chapter 2 (Literature Survey)} reviews RFID, access control, Arduino, IoT, web-based and real-time monitoring literature, compares the surveyed sources, identifies the research gap, and presents the feasibility study and bill of materials.
+\item \textbf{Chapter 2 (Literature Survey)} reviews RFID, access control, microcontroller, IoT, web-based and real-time monitoring literature, compares the surveyed sources, identifies the research gap, and presents the feasibility study and bill of materials.
 \item \textbf{Chapter 3 (System Requirements and Analysis)} lists the functional and non-functional requirements, the component specifications, the RFID identification principle, the access rules and the operating modes.
-\item \textbf{Chapter 4 (System Architecture and Detailed Design)} presents the circuit and pin allocation, the serial protocol, the use case, data flow, entity-relationship and sequence diagrams, the dashboard design and the software modules.
-\item \textbf{Chapter 5 (Implementation)} describes the Arduino firmware, the Node.js backend, the web dashboard and the build and deployment procedure.
+\item \textbf{Chapter 4 (System Architecture and Detailed Design)} presents the circuit and pin allocation, the WebSocket protocol, the use case, data flow, entity-relationship and sequence diagrams, the dashboard design and the software modules.
+\item \textbf{Chapter 5 (Implementation)} describes the ESP32 firmware, the Node.js backend, the web dashboard and the build and deployment procedure.
 \item \textbf{Chapter 6 (System Testing and Results)} describes the test strategy, the hardware and functional tests and the evaluation.
 \item \textbf{Chapter 7 (Conclusion and Future Enhancements)} summarises the work, its limitations and possible extensions, followed by the References and Appendices A and B.
 \end{itemize}
@@ -333,67 +409,54 @@ The remaining chapters of this report are organised as follows:
 \chapter{Literature Survey}
 
 \section{Conceptual Review of Surveyed Literature}
-This section reviews published work and technical references related to physical access control, RFID identification, Arduino-based automation, IoT security, web-based and centralised access management, real-time monitoring and serial communication. The references cited are those listed at the end of this report.
+This section reviews published work and technical references related to physical access control, RFID identification, microcontroller-based automation, IoT security, web-based and centralised access management, real-time monitoring and network communication. The references cited are those listed at the end of this report.
 
 \subsection{Traditional Physical Access Control Systems}
 Physical access control has historically relied on mechanical locks, keys, security guards and paper registers. A mechanical key has no identity: anyone holding a copy can enter, copies are cheap to make, and a lost key can only be neutralised by re-keying the lock. Paper logs are tedious to maintain and easy to falsify. Electronic systems such as keypads, magnetic stripe cards, biometric readers and contactless cards were introduced to provide identity, revocation and audit trails. The permission models used in such systems, particularly centrally managed, role- or identity-based authorisation, are described in the classic work of Sandhu et al.~\cite{sandhu1996}. The principle that permissions should be managed in one place rather than inside each lock is central to the present project.
 
 \subsection{RFID-Based Identification Systems}
-Radio Frequency Identification uses radio waves to identify objects or people. Want~\cite{want2006} gives an accessible overview of tag and reader components, operating frequencies and applications, and Finkenzeller~\cite{finkenzeller2010} provides the standard in-depth reference on the physics and protocols of contactless identification, including the 13.56~MHz band and the ISO/IEC~14443 family of contactless card standards~\cite{iso14443}. Weinstein~\cite{weinstein2005} discusses how RFID readers integrate with back-end enterprise systems through middleware, an architecture in which the reader only captures identifiers and a separate software layer interprets them. This is the same split adopted here between the Arduino and the Node.js backend. Juels~\cite{juels2006} surveys the security and privacy issues of RFID, including cloning, eavesdropping and tracking. These are relevant limits for any UID-based design (Section~\ref{sec:limits}).
+Radio Frequency Identification uses radio waves to identify objects or people. Want~\cite{want2006} gives an accessible overview of tag and reader components, operating frequencies and applications, and Finkenzeller~\cite{finkenzeller2010} provides the standard in-depth reference on the physics and protocols of contactless identification, including the 13.56~MHz band and the ISO/IEC~14443 family of contactless card standards~\cite{iso14443}. Weinstein~\cite{weinstein2005} discusses how RFID readers integrate with back-end enterprise systems through middleware, an architecture in which the reader only captures identifiers and a separate software layer interprets them. This is the same split adopted here between the ESP32 and the Node.js backend. Juels~\cite{juels2006} surveys the security and privacy issues of RFID, including cloning, eavesdropping and tracking. These are relevant limits for any UID-based design (Section~\ref{sec:limits}).
 
 \subsection{RFID-Based Door Locking Systems}
 A large body of student and hobbyist work builds door locks from an Arduino, an MFRC522 or similar reader, a servo or solenoid lock and an array of authorized UIDs compiled into the sketch. Such designs demonstrate the basic principle and are a common first embedded-systems project. They typically store permitted UIDs in program memory or EEPROM, so adding or removing a user requires editing and re-uploading the firmware, and they commonly keep no persistent log. Specific published papers in this category must be located and checked by the student before citation (see the verification note under Table~\ref{tab:lit}).
 
-\subsection{Arduino-Based Automation Systems}
-Arduino is an open-source microcontroller platform designed to make physical computing accessible to students and designers~\cite{banzi2014}. The Uno R3 is based on the 8-bit ATmega328P, which has limited flash (32~KB), SRAM (2~KB) and EEPROM (1~KB). These limits make it a good sensor/actuator controller but a poor place to hold a growing user database, which motivates delegating storage and decision logic to a host computer.
+\subsection{Arduino and ESP32-Based Automation Systems}
+Arduino is an open-source platform designed to make physical computing accessible to students and designers~\cite{banzi2014}. Its programming environment also supports the Espressif ESP32 through the Arduino-ESP32 core. The ESP32 is a low-cost 32-bit dual-core microcontroller with built-in Wi-Fi and Bluetooth and 3.3~V logic~\cite{esp32}. It has far more memory and processing power than 8-bit boards such as the Arduino Uno, and it can join a network without an add-on module. Even so, a database on a host computer remains the better place for user records, searches and long access histories.
 
 \subsection{Embedded Systems and IoT-Based Security Applications}
-Gubbi et al.~\cite{gubbi2013} and Atzori et al.~\cite{atzori2010} describe the Internet of Things as the networked integration of identification technologies such as RFID, sensors, actuators and software services. Security and access control are recurring IoT application areas. In many IoT designs, devices rely on Wi-Fi, GSM or cloud platforms. While powerful, these add cost, configuration effort and dependence on connectivity, which may be unnecessary for a single local gate.
+Gubbi et al.~\cite{gubbi2013} and Atzori et al.~\cite{atzori2010} describe the Internet of Things as the networked integration of identification technologies such as RFID, sensors, actuators and software services. Security and access control are recurring IoT application areas. In many IoT designs, devices rely on Wi-Fi, GSM or cloud platforms. Cloud platforms and add-on modules add cost, configuration effort and dependence on internet connectivity. A microcontroller with built-in Wi-Fi talking to a server on the same local network avoids most of this for a single gate.
 
 \subsection{Web-Based Access Control Systems and Centralized Database Management}
 Moving the authorisation decision to a server with a database provides one authoritative record of who is permitted, allows permissions to be changed instantly, and supports auditing. Web technologies (HTTP/REST and browser dashboards) make such administration possible from any device with a browser. Relational embedded databases such as SQLite provide ACID transactions in a single file with no separate server process, making them well suited to small local deployments~\cite{sqlite}.
 
 \subsection{Real-Time Event Monitoring}
-Administrators benefit from seeing events as they happen. The WebSocket protocol (RFC~6455~\cite{rfc6455}) provides a persistent, full-duplex channel between browser and server, and libraries such as Socket.IO~\cite{socketio} build event-based messaging on top of it, with fall-back transports and automatic reconnection. This allows scans, gate status and device connectivity to be pushed to the dashboard without polling.
+Administrators benefit from seeing events as they happen. The WebSocket protocol (RFC~6455~\cite{rfc6455}) provides a persistent, full-duplex channel between browser and server, and libraries such as Socket.IO~\cite{socketio} build event-based messaging on top of it, with fall-back transports and automatic reconnection. This allows scans, gate status and device connectivity to be pushed to the dashboard without polling. The same protocol links the ESP32 to the server in this project.
 
-\subsection{Serial Communication Between Microcontrollers and Computers}
-The Arduino Uno exposes a UART that a USB-to-serial interface bridges to the host as a virtual COM port. The host application opens the port at an agreed baud rate and exchanges byte streams. Because serial is a stream, applications normally frame messages with a delimiter (such as a newline) and parse complete lines. The Node.js SerialPort library~\cite{serialport} provides this on the host side, including line-based parsers.
-
-
+\subsection{Network Communication Between Devices and Servers}
+A wired serial link is the simplest way to connect a microcontroller to a computer, but it limits the distance between them to a cable. With Wi-Fi, the device and the server only need to be on the same network. Polling a server with repeated HTTP requests adds delay and traffic, whereas a WebSocket keeps one connection open so that either side can send a message at any moment~\cite{rfc6455}. Libraries such as \texttt{WebSockets} for the ESP32~\cite{wslib} and \texttt{ws} for Node.js~\cite{ws} implement the protocol. Because the link is wireless, the server must also verify which device is connecting.
 
 \section{Comparative Summary of Surveyed Studies}
 Table~\ref{tab:lit} summarises the sources that underpin the design. The ``Limitations'' column states each source's limitation \emph{with respect to the scope of this project}; it is not a criticism of the source's own aims.
 
 {\footnotesize\setlength{\tabcolsep}{3pt}\setstretch{1.0}
-\begin{longtable}{>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.5cm}}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|}
 \caption{Comparative literature review}\label{tab:lit}\\
-\toprule
-\textbf{Author \& Year} & \textbf{Title} & \textbf{Technology} & \textbf{Methodology} & \textbf{Key Findings} & \textbf{Limitations (for this project's scope)}\\
-\midrule
+\hline\rowcolor{tablehead}
+\textbf{Author \& Year} & \textbf{Title} & \textbf{Technology} & \textbf{Methodology} & \textbf{Key Findings} & \textbf{Limitations (for this project's scope)}\\\hline
 \endfirsthead
-\toprule
-\textbf{Author \& Year} & \textbf{Title} & \textbf{Technology} & \textbf{Methodology} & \textbf{Key Findings} & \textbf{Limitations (for this project's scope)}\\
-\midrule
+\hline\rowcolor{tablehead}
+\textbf{Author \& Year} & \textbf{Title} & \textbf{Technology} & \textbf{Methodology} & \textbf{Key Findings} & \textbf{Limitations (for this project's scope)}\\\hline
 \endhead
-\bottomrule
 \endfoot
-Want, R. (2006)~\cite{want2006} & An Introduction to RFID Technology. \emph{IEEE Pervasive Computing}, 5(1) & Passive and active RFID tags and readers & Tutorial overview of components, frequencies and applications & Explains how readers power and read passive tags; compares frequency bands and use cases & General overview; no access-control software architecture or implementation\\
-\addlinespace
-Weinstein, R. (2005)~\cite{weinstein2005} & RFID: A Technical Overview and Its Application to the Enterprise. \emph{IT Professional}, 7(3) & RFID readers, middleware, enterprise systems & Describes the reader--middleware--application architecture & Reader captures IDs; business logic lives in back-end systems & Enterprise/supply-chain oriented; not a low-cost embedded prototype\\
-\addlinespace
-Juels, A. (2006)~\cite{juels2006} & RFID Security and Privacy: A Research Survey. \emph{IEEE J. Sel. Areas Commun.}, 24(2) & RFID security mechanisms & Literature survey of threats and countermeasures & Identifies cloning, eavesdropping, tracking and relay as key RFID threats & Survey only; no implementation. UID-only authentication in this project inherits the cloning risk\\
-\addlinespace
-Sandhu, R. \emph{et al.} (1996)~\cite{sandhu1996} & Role-Based Access Control Models. \emph{IEEE Computer}, 29(2) & Access control models & Formal presentation of RBAC models & Centralised, policy-driven permission management is more manageable than per-resource permissions & Theoretical model; no hardware or RFID. This project implements only a simple per-card authorised/revoked flag\\
-\addlinespace
-Gubbi, J. \emph{et al.} (2013)~\cite{gubbi2013} & Internet of Things (IoT): A Vision, Architectural Elements, and Future Directions. \emph{Future Gener. Comput. Syst.}, 29(7) & IoT, RFID, sensors, cloud & Vision paper and layered architecture proposal & Positions RFID as an enabling identification technology within IoT architectures & Cloud-centred vision; this project deliberately avoids cloud dependence\\
-\addlinespace
-Atzori, L. \emph{et al.} (2010)~\cite{atzori2010} & The Internet of Things: A Survey. \emph{Computer Networks}, 54(15) & IoT, RFID, WSN & Survey of enabling technologies and applications & Identifies RFID and embedded devices as core IoT building blocks and security/privacy as open issues & Broad survey; no specific gate-access design\\
-\addlinespace
-Banzi, M. \& Shiloh, M. (2014)~\cite{banzi2014} & \emph{Getting Started with Arduino}, 3rd ed. Maker Media & Arduino platform & Practical introduction to physical computing & Shows how low-cost microcontrollers can read sensors and drive actuators & Introductory book; limited memory of the platform is not addressed for large data sets\\
-\addlinespace
-Finkenzeller, K. (2010)~\cite{finkenzeller2010} & \emph{RFID Handbook}, 3rd ed. Wiley & 13.56~MHz contactless cards, NFC & Technical reference on principles and protocols & Details inductive coupling, anti-collision, UID and card standards & Reference text; does not cover web-based management\\
-\addlinespace
-\textbf{[Requires verification]} & Published Arduino/MFRC522 RFID door-lock papers (to be selected by the student from IEEE Xplore, Springer, Google Scholar etc.) & Arduino, MFRC522, servo/solenoid & --- & --- & Author names, titles, years and DOIs deliberately \textbf{not} listed here because they could not be verified\\
+Want, R. (2006)~\cite{want2006} & An Introduction to RFID Technology. \emph{IEEE Pervasive Computing}, 5(1) & Passive and active RFID tags and readers & Tutorial overview of components, frequencies and applications & Explains how readers power and read passive tags; compares frequency bands and use cases & General overview; no access-control software architecture or implementation\\\hline
+Weinstein, R. (2005)~\cite{weinstein2005} & RFID: A Technical Overview and Its Application to the Enterprise. \emph{IT Professional}, 7(3) & RFID readers, middleware, enterprise systems & Describes the reader--middleware--application architecture & Reader captures IDs; business logic lives in back-end systems & Enterprise/supply-chain oriented; not a low-cost embedded prototype\\\hline
+Juels, A. (2006)~\cite{juels2006} & RFID Security and Privacy: A Research Survey. \emph{IEEE J. Sel. Areas Commun.}, 24(2) & RFID security mechanisms & Literature survey of threats and countermeasures & Identifies cloning, eavesdropping, tracking and relay as key RFID threats & Survey only; no implementation. UID-only authentication in this project inherits the cloning risk\\\hline
+Sandhu, R. \emph{et al.} (1996)~\cite{sandhu1996} & Role-Based Access Control Models. \emph{IEEE Computer}, 29(2) & Access control models & Formal presentation of RBAC models & Centralised, policy-driven permission management is more manageable than per-resource permissions & Theoretical model; no hardware or RFID. This project implements only a simple per-card authorised/revoked flag\\\hline
+Gubbi, J. \emph{et al.} (2013)~\cite{gubbi2013} & Internet of Things (IoT): A Vision, Architectural Elements, and Future Directions. \emph{Future Gener. Comput. Syst.}, 29(7) & IoT, RFID, sensors, cloud & Vision paper and layered architecture proposal & Positions RFID as an enabling identification technology within IoT architectures & Cloud-centred vision; this project deliberately avoids cloud dependence\\\hline
+Atzori, L. \emph{et al.} (2010)~\cite{atzori2010} & The Internet of Things: A Survey. \emph{Computer Networks}, 54(15) & IoT, RFID, WSN & Survey of enabling technologies and applications & Identifies RFID and embedded devices as core IoT building blocks and security/privacy as open issues & Broad survey; no specific gate-access design\\\hline
+Banzi, M. \& Shiloh, M. (2014)~\cite{banzi2014} & \emph{Getting Started with Arduino}, 3rd ed. Maker Media & Arduino platform & Practical introduction to physical computing & Shows how low-cost microcontrollers can read sensors and drive actuators & Introductory book; limited memory of the platform is not addressed for large data sets\\\hline
+Finkenzeller, K. (2010)~\cite{finkenzeller2010} & \emph{RFID Handbook}, 3rd ed. Wiley & 13.56~MHz contactless cards, NFC & Technical reference on principles and protocols & Details inductive coupling, anti-collision, UID and card standards & Reference text; does not cover web-based management\\\hline
+\textbf{[Requires verification]} & Published Arduino/MFRC522 RFID door-lock papers (to be selected by the student from IEEE Xplore, Springer, Google Scholar etc.) & Arduino, MFRC522, servo/solenoid & --- & --- & Author names, titles, years and DOIs deliberately \textbf{not} listed here because they could not be verified\\\hline
 \end{longtable}
 }
 
@@ -401,31 +464,31 @@ Finkenzeller, K. (2010)~\cite{finkenzeller2010} & \emph{RFID Handbook}, 3rd ed. 
 
 \section{Key Findings and Research Gaps}
 \subsection{Key Findings from the Literature}
-The reader/middleware/application split from Weinstein~\cite{weinstein2005} is applied at small scale, with the Arduino acting as a thin reader/actuator node and Node.js acting as the application layer. The centralised permission management idea of Sandhu et al.~\cite{sandhu1996} is realised in simplified form via a database of cards with an authorisation flag. The IoT notion of identification linked to software services~\cite{gubbi2013,atzori2010} is retained, but implemented over a local USB link and local web server instead of cloud infrastructure. Finally, the well-known hobbyist RFID door lock~\cite{banzi2014} is extended from a hard-coded list of UIDs to a database-driven system with a dashboard, live monitoring and persistent logs.
+The reader/middleware/application split from Weinstein~\cite{weinstein2005} is applied at small scale, with the ESP32 acting as a thin reader/actuator node and Node.js acting as the application layer. The centralised permission management idea of Sandhu et al.~\cite{sandhu1996} is realised in simplified form via a database of cards with an authorisation flag. The IoT notion of identification linked to software services~\cite{gubbi2013,atzori2010} is retained, but implemented over the local Wi-Fi network and a local web server instead of cloud infrastructure. Finally, the well-known hobbyist RFID door lock~\cite{banzi2014} is extended from a hard-coded list of UIDs to a database-driven system with a dashboard, live monitoring and persistent logs.
 
 \subsection{Research Gap}
 Basic RFID access control prototypes, especially those built as low-cost educational or small-scale projects, commonly show the following limitations. This section discusses these prototypes in general; it does not claim that commercial access control products share them.
 
 \begin{enumerate}[leftmargin=*]
-\item \textbf{Hardcoded authorized UIDs.} Authorized card identifiers are written as constants in the Arduino sketch.
+\item \textbf{Hardcoded authorized UIDs.} Authorized card identifiers are written as constants in the microcontroller sketch.
 \item \textbf{Reprogramming on every change.} Adding or removing a user requires editing the code, recompiling and uploading the firmware.
 \item \textbf{No centralised access management.} There is no single authoritative list of users and permissions.
 \item \textbf{Limited microcontroller storage.} The ATmega328P has only 1~KB EEPROM and 2~KB SRAM, restricting the number of cards and any history that can be kept.
 \item \textbf{No user-friendly administration interface.} Management is performed by editing source code or using the serial monitor.
 \item \textbf{No persistent access logs.} Access attempts are lost on reset or are only printed to the serial monitor.
 \item \textbf{Limited real-time monitoring.} There is no remote view of who is scanning at the gate.
-\item \textbf{Extra networking hardware in some designs.} Some prototypes add Wi-Fi modules (e.g.\ ESP8266) or GSM modules to obtain remote features, increasing cost and complexity.
+\item \textbf{Extra networking hardware in some designs.} Some prototypes built on basic boards add separate Wi-Fi modules (e.g.\ ESP8266) or GSM modules to obtain remote features, increasing cost and wiring.
 \item \textbf{Difficulty in granting or revoking permissions dynamically.} A lost card cannot be disabled instantly without reflashing the board.
 \end{enumerate}
 
 \subsection{How the Proposed System Addresses These Limitations}
 \begin{itemize}[leftmargin=*]
-\item A \textbf{centralised local Node.js backend} holds the access decision logic, so the Arduino stores no UIDs.
+\item A \textbf{centralised local Node.js backend} holds the access decision logic, so the ESP32 stores no UIDs.
 \item A \textbf{SQLite database} provides persistent, queryable storage of cards and an unbounded (disk-limited) access log.
-\item \textbf{USB serial communication} reuses the programming cable, avoiding Wi-Fi/GSM hardware and network configuration.
+\item \textbf{Built-in Wi-Fi with a WebSocket link} connects the ESP32 to the backend without an add-on module or a data cable, and a device token keeps other clients out.
 \item A \textbf{web dashboard} lets administrators register, authorise, revoke, delete and search cards and view logs from a browser.
 \item \textbf{Socket.IO} supplies live scan events, gate status and device connectivity.
-\item \textbf{Fail-secure behaviour:} if the backend is not available, the Arduino does not open the gate on its own.
+\item \textbf{Fail-secure behaviour:} if the backend is not available, the ESP32 does not open the gate on its own.
 \end{itemize}
 
 \section{Existing Systems vs. Proposed Architecture}
@@ -436,21 +499,20 @@ Table~\ref{tab:cmp} compares a typical basic RFID prototype with the proposed sy
 \caption{Comparison between typical basic RFID prototypes and the proposed system}\label{tab:cmp}
 \small
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{>{\bfseries}p{3.4cm}XX}
-\toprule
-Feature & Typical basic RFID prototype & Proposed system\\
-\midrule
-Storage of authorized UIDs & Hardcoded in sketch / EEPROM & SQLite database on the host\\
-Changing permissions & Edit code, re-upload firmware & Click in the dashboard; effective immediately\\
-Central management & None & Node.js backend with single database\\
-Capacity & Limited by 1~KB EEPROM / 32~KB flash & Limited only by disk space\\
-Administration interface & Serial monitor or none & Web dashboard\\
-Access logs & None or volatile & Persistent, timestamped, with reason\\
-Live monitoring & Rarely & Socket.IO live scan feed and gate status\\
-Extra networking hardware & Sometimes Wi-Fi/GSM module & None (USB cable only)\\
-Revoking a lost card & Reflash firmware & Toggle authorisation flag\\
-Backend-down behaviour & Varies & Gate stays closed (fail-secure)\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\bfseries}p{3.4cm}|X|X|}
+\hline\rowcolor{tablehead}
+\textbf{Feature} & \textbf{Typical basic RFID prototype} & \textbf{Proposed system}\\\hline
+Storage of authorized UIDs & Hardcoded in sketch / EEPROM & SQLite database on the host\\\hline
+Changing permissions & Edit code, re-upload firmware & Click in the dashboard; effective immediately\\\hline
+Central management & None & Node.js backend with single database\\\hline
+Capacity & Limited by 1~KB EEPROM / 32~KB flash & Limited only by disk space\\\hline
+Administration interface & Serial monitor or none & Web dashboard\\\hline
+Access logs & None or volatile & Persistent, timestamped, with reason\\\hline
+Live monitoring & Rarely & Socket.IO live scan feed and gate status\\\hline
+Networking hardware & Sometimes a Wi-Fi/GSM add-on & Built into the ESP32\\\hline
+Revoking a lost card & Reflash firmware & Toggle authorisation flag\\\hline
+Link to host computer & None or USB cable & Wi-Fi WebSocket with device token\\\hline
+Backend-down behaviour & Varies & Gate stays closed (fail-secure)\\\hline
 \end{tabularx}
 \end{table}
 
@@ -459,10 +521,10 @@ The contribution is positioned in the context of low-cost educational and small-
 
 \section{Feasibility Study and Bill of Materials}
 \subsection{Technical Feasibility}
-All required technologies are mature and freely available. The Arduino Uno, MFRC522 reader and SG90 servo are widely used and supported by libraries (\texttt{SPI}, \texttt{MFRC522}, \texttt{Servo}). Node.js, Express.js, SerialPort, better-sqlite3 and Socket.IO run on ordinary laptops under Windows, Linux or macOS. The reader was tested on the actual hardware and reads card UIDs reliably.
+All required technologies are mature and freely available. The ESP32, MFRC522 reader and SG90 servo are widely used and supported by libraries (\texttt{SPI}, \texttt{MFRC522}, \texttt{ESP32Servo}, \texttt{WebSockets}). Node.js, Express.js, \texttt{ws}, better-sqlite3 and Socket.IO run on ordinary laptops under Windows, Linux or macOS. The wiring of the reader and servo to the ESP32 was tested with a standalone sketch, which reads card UIDs and moves the servo.
 
 \subsection{Economic Feasibility}
-The system uses inexpensive components and open-source software with no licence fees, no cloud subscription and no extra networking modules. The only recurring requirement is a laptop or PC, which is assumed to be available. The estimated cost of each component should be entered in the bill of materials below before submission.
+The system uses inexpensive components and open-source software with no licence fees, no cloud subscription and no separate networking modules. It needs a laptop or PC and a Wi-Fi router or hotspot, which are assumed to be available. The estimated cost of each component should be entered in the bill of materials below before submission.
 
 \subsection{Operational Feasibility}
 The dashboard runs in an ordinary web browser and needs no technical knowledge to register a card or revoke access. The system is fail-secure, so a server fault never opens the gate by itself.
@@ -472,53 +534,50 @@ The dashboard runs in an ordinary web browser and needs no technical knowledge t
 \centering
 \caption{Bill of materials: hardware components}\label{tab:hwlist}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{4.4cm}>{\centering}p{1.1cm}X}
-\toprule
-\textbf{Component} & \textbf{Qty} & \textbf{Purpose}\\
-\midrule
-Arduino Uno R3 & 1 & Main microcontroller (ATmega328P, 5~V logic)\\
-MFRC522 RFID reader module & 1 & 13.56~MHz reader, SPI, 3.3~V (RC522 module; verified working)\\
-13.56~MHz RFID cards & 2 & Credentials carrying a UID\\
-RFID keychain tags & 2 & Alternative credentials\\
-SG90 servo motor & 1 & Moves the prototype gate arm\\
-Green LED & 1 & Access granted indication\\
-Red LED & 1 & Access denied indication\\
-Resistor 220~$\Omega$ & 2 & LED current limiting\\
-Buzzer (active, 5~V) & 1 & Audible feedback\\
-Capacitor 470~$\mu$F & 1 & Servo supply decoupling\\
-External 5~V supply (1--2~A) & 1 & Dedicated servo power\\
-Breadboard & 1 & Prototype wiring\\
-Jumper wires & 30 (approx.) & Connections\\
-USB data cable (Type A--B) & 1 & Power, programming, serial link\\
-Laptop or desktop computer & 1 & Runs backend, database and dashboard\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright}p{4.4cm}|>{\centering}p{1.1cm}|X|}
+\hline\rowcolor{tablehead}
+\textbf{Component} & \textbf{Qty} & \textbf{Purpose}\\\hline
+ESP32 development board & 1 & Main microcontroller with Wi-Fi (3.3~V logic)\\\hline
+MFRC522 RFID reader module & 1 & 13.56~MHz reader, SPI, 3.3~V (RC522 module; verified working)\\\hline
+13.56~MHz RFID cards & 2 & Credentials carrying a UID\\\hline
+RFID keychain tags & 2 & Alternative credentials\\\hline
+SG90 servo motor & 1 & Moves the prototype gate arm\\\hline
+Green LED & 1 & Access granted indication\\\hline
+Red LED & 1 & Access denied indication\\\hline
+Resistor 220~$\Omega$ & 2 & LED current limiting\\\hline
+Buzzer (active) & 1 & Audible feedback\\\hline
+Capacitor 470~$\mu$F & 1 & Servo supply decoupling\\\hline
+5~V supply for the servo & 1 & Servo power (an Arduino Uno 5~V pin in the prototype)\\\hline
+Breadboard & 1 & Prototype wiring\\\hline
+Jumper wires & 30 (approx.) & Connections\\\hline
+USB data cable & 1 & Power and programming of the ESP32\\\hline
+Laptop or desktop computer & 1 & Runs backend, database and dashboard\\\hline
+Wi-Fi router or hotspot (2.4~GHz) & 1 & Local network between ESP32 and laptop\\\hline
 \end{tabularx}
 \end{table}
 
 \section{Selected Hardware and Software Stack}
-The hardware components in Table~\ref{tab:sw} were chosen for availability, low cost and library support. The Arduino Uno was selected because its UART is bridged to USB without extra hardware, which is exactly the link used to reach the Node.js server. The MFRC522 supports the common 13.56~MHz cards and key-fob tags and communicates over SPI. The SG90 is a light, low-cost servo suitable for a prototype gate arm.
+The components were chosen for availability, low cost and library support. The ESP32 was selected because it has built-in Wi-Fi, so it reaches the Node.js server without an extra module, and because its 3.3~V logic matches the MFRC522. The MFRC522 supports the common 13.56~MHz cards and key-fob tags and communicates over SPI. The SG90 is a light, low-cost servo suitable for a prototype gate arm.
 
-The software stack was selected so that the whole system runs locally in a single Node.js process. SQLite stores data in a single file with no separate database server, better-sqlite3 gives a simple synchronous interface, Express.js provides the REST API, SerialPort handles the USB link and Socket.IO delivers live events to the browser.
+The software stack was selected so that the whole system runs locally in a single Node.js process. SQLite stores data in a single file with no separate database server, better-sqlite3 gives a simple synchronous interface, Express.js provides the REST API, the \texttt{ws} library handles the ESP32 connection and Socket.IO delivers live events to the browser.
 
 \begin{table}[h]
 \centering
 \caption{Selected software stack}\label{tab:sw}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{4.6cm}X}
-\toprule
-\textbf{Software} & \textbf{Purpose}\\
-\midrule
-Arduino IDE & Writing and uploading firmware\\
-Embedded C/C++ & Firmware language (libraries: \texttt{SPI}, \texttt{MFRC522}, \texttt{Servo})\\
-Node.js runtime & Backend execution environment\\
-Express.js & HTTP server and REST API\\
-SerialPort (npm) & USB serial communication\\
-SQLite and better-sqlite3 & Embedded relational database and synchronous Node.js driver\\
-Socket.IO & Real-time browser communication\\
-HTML5, CSS3, JavaScript & Dashboard front end\\
-Visual Studio Code & Development environment\\
-Git & Version control\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright}p{4.6cm}|X|}
+\hline\rowcolor{tablehead}
+\textbf{Software} & \textbf{Purpose}\\\hline
+Arduino IDE with Arduino-ESP32 core & Writing and uploading firmware\\\hline
+Embedded C/C++ & Firmware language (libraries: \texttt{SPI}, \texttt{MFRC522}, \texttt{ESP32Servo}, \texttt{WiFi}, \texttt{WebSockets})\\\hline
+Node.js runtime & Backend execution environment\\\hline
+Express.js & HTTP server and REST API\\\hline
+ws (npm) & WebSocket server for the ESP32\\\hline
+SQLite and better-sqlite3 & Embedded relational database and synchronous Node.js driver\\\hline
+Socket.IO & Real-time browser communication\\\hline
+HTML5, CSS3, JavaScript & Dashboard front end\\\hline
+Visual Studio Code & Development environment\\\hline
+Git & Version control\\\hline
 \end{tabularx}
 \end{table}
 
@@ -540,19 +599,20 @@ Git & Version control\\
 \item Display access logs with timestamps.
 \item Search and filter registered cards.
 \item Display live RFID scan events.
-\item Display Arduino connection status.
+\item Display ESP32 connection status.
 \item Persist card information and logs across server restarts.
 \item Prevent automatic entry when the backend is unavailable.
+\item Accept only a device that presents the correct device token.
 \end{enumerate}
 
 \section{Non-Functional Requirements}
 \begin{itemize}[leftmargin=*,itemsep=0pt]
 \item \textbf{Performance:} gate decision within about one second of a scan under normal conditions.
-\item \textbf{Reliability:} data survive restarts; the serial link reconnects automatically.
-\item \textbf{Security:} authenticated dashboard, hashed administrator password, input validation, parameterised SQL.
+\item \textbf{Reliability:} data survive restarts; Wi-Fi and the server connection reconnect automatically.
+\item \textbf{Security:} authenticated dashboard, hashed administrator password, device token for the ESP32, input validation, parameterised SQL.
 \item \textbf{Usability:} simple browser interface requiring no technical knowledge.
-\item \textbf{Safety:} fail-secure default; servo powered from a separate supply.
-\item \textbf{Portability and cost:} runs on a normal laptop with inexpensive parts and no internet.
+\item \textbf{Safety:} fail-secure default; servo powered from its own 5~V source, not from the 3.3~V pin.
+\item \textbf{Portability and cost:} runs on a normal laptop with inexpensive parts, on a local network with no internet.
 \item \textbf{Maintainability:} modular code and documented serial protocol.
 \end{itemize}
 
@@ -563,16 +623,14 @@ Table~\ref{tab:spec} lists the main ratings of the key hardware components. The 
 \centering
 \caption{Specifications of the main hardware components}\label{tab:spec}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{3.1cm}X}
-\toprule
-\textbf{Component} & \textbf{Main specifications}\\
-\midrule
-Arduino Uno R3 & ATmega328P microcontroller, 16~MHz, 32~KB flash, 2~KB SRAM, 1~KB EEPROM, 5~V logic, USB-to-serial interface, hardware SPI on D11--D13\\
-MFRC522 module & 13.56~MHz reader/writer for ISO/IEC~14443~A cards, SPI interface, 3.3~V supply (2.5--3.3~V), read range of a few centimetres\\
-SG90 servo & Operating voltage about 4.8--6~V, PWM control, travel about 180$^\circ$, current of several hundred mA when starting or stalled\\
-Active buzzer, LEDs & 5~V buzzer on D3; red and green LEDs on D5 and D4 with 220~$\Omega$ resistors\\
-Laptop & Node.js (current LTS), USB port, modern web browser\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright}p{3.1cm}|X|}
+\hline\rowcolor{tablehead}
+\textbf{Component} & \textbf{Main specifications}\\\hline
+ESP32 development board & 32-bit dual-core processor up to 240~MHz, 520~KB SRAM, 2.4~GHz Wi-Fi and Bluetooth, 3.3~V logic, SPI and PWM peripherals\\\hline
+MFRC522 module & 13.56~MHz reader/writer for ISO/IEC~14443~A cards, SPI interface, 3.3~V supply (2.5--3.3~V), read range of a few centimetres\\\hline
+SG90 servo & Operating voltage about 4.8--6~V, PWM control, travel about 180$^\circ$, current of several hundred mA when starting or stalled\\\hline
+Active buzzer, LEDs & Buzzer on GPIO~27; green and red LEDs on GPIO~25 and GPIO~26 with 220~$\Omega$ resistors\\\hline
+Laptop & Node.js (current LTS), USB port, modern web browser\\\hline
 \end{tabularx}
 \end{table}
 
@@ -585,7 +643,7 @@ Passive RFID cards and key-fob tags (e.g.\ MIFARE Classic 1K) contain an antenna
 Communication follows the ISO/IEC~14443 Type A procedure~\cite{iso14443}: the reader sends a request, the card replies with its answer, and the anti-collision and select sequence yields the card's UID (typically 4 bytes for classic MIFARE cards, 7 or 10 bytes for others). The MFRC522 library exposes this UID as a byte array, which the firmware formats as an uppercase hexadecimal string without separators (for example \texttt{A3B2910F}). The UID is used only as an identifier; no secret sector data are read in this design.
 
 \subsection{Access Validation Rules}
-When the backend receives \texttt{SCAN:<UID>} it executes a parameterised lookup in the \texttt{cards} table. Three outcomes are possible:
+When the backend receives \texttt{SCAN:<UID>} from an authenticated device it executes a parameterised lookup in the \texttt{cards} table. Three outcomes are possible:
 \begin{enumerate}[leftmargin=*,itemsep=0pt]
 \item UID not found: the card is \emph{unregistered}; a \texttt{DENY} is sent and the log reason is ``Unregistered card''.
 \item UID found but \texttt{is\_authorized = 0}: the card is \emph{revoked}; \texttt{DENY} is sent with reason ``Access revoked''.
@@ -595,14 +653,14 @@ In every case an \texttt{access\_logs} row is written and a Socket.IO event is e
 
 \section{Operational Modes and Execution Lifecycle}
 \subsection{Gate Automation}
-On \texttt{ALLOW} the Arduino writes an open angle (for example 90$^\circ$) to the SG90 servo on pin D6, lights the green LED and sounds a short beep. A non-blocking timer based on \texttt{millis()} closes the gate after a predefined interval (proposed 5 seconds) by returning the servo to 0$^\circ$. On \texttt{DENY} the gate stays closed, the red LED lights and a longer beep (or double beep) sounds. Manual \texttt{OPEN} and \texttt{CLOSE} commands from the dashboard use the same actuation routines; manual open also starts the auto-close timer unless a ``hold open'' option is implemented.
+On \texttt{ALLOW} the ESP32 writes the open angle (90$^\circ$) to the SG90 servo on GPIO~13, lights the green LED and sounds a short beep. An \texttt{ALLOW} is obeyed only while the ESP32 is waiting for a decision, so a late reply cannot open the gate. A non-blocking timer based on \texttt{millis()} closes the gate after 3~seconds by returning the servo to 0$^\circ$. On \texttt{DENY} the gate stays closed, the red LED lights and a long beep sounds. Manual \texttt{OPEN} and \texttt{CLOSE} commands from the dashboard use the same actuation routines, and a manual open also closes by itself. The ESP32 reports the actual gate state back to the server.
 
 \subsection{Operating Modes}
 \begin{itemize}[leftmargin=*,itemsep=0pt]
 \item \textbf{Normal mode:} cards are scanned, validated and the gate is operated automatically.
-\item \textbf{Registration mode:} an unregistered card is denied but appears in the live scan list with a \emph{Register} button, so the administrator can register it without typing the UID.
-\item \textbf{Manual mode:} the administrator opens or closes the gate from the dashboard; these actions are logged.
-\item \textbf{Fail-secure mode:} if the server is not reachable, the Arduino waits 3~seconds, shows an error with the red LED and two beeps, and keeps the gate closed.
+\item \textbf{Registration mode:} the dashboard button \emph{Scan card to fill UID} or \emph{Register} takes the UID from a live scan, so the administrator need not type it.
+\item \textbf{Manual mode:} the administrator opens or closes the gate from the dashboard; success is reported only after the ESP32 confirms it.
+\item \textbf{Fail-secure mode:} if the server is not connected the card is denied at once; if it does not answer within 3~seconds the red LED lights, two beeps sound and the gate stays closed.
 \end{itemize}
 
 \subsection{Execution Lifecycle}
@@ -612,12 +670,12 @@ Figure~\ref{fig:flow} shows the lifecycle of one access attempt from the card ta
 \centering
 \begin{tikzpicture}[node distance=8mm]
 \node[term] (s) {Card presented};
-\node[hw,below=of s] (a) {Arduino reads UID via MFRC522};
-\node[hw,below=of a] (b) {Send \texttt{SCAN:UID} over USB serial};
-\node[box,below=of b] (c) {Node.js receives \& parses line};
+\node[hw,below=of s] (a) {ESP32 reads UID via MFRC522};
+\node[hw,below=of a] (b) {Send \texttt{SCAN:UID} over WebSocket};
+\node[box,below=of b] (c) {Node.js receives \& parses message};
 \node[box,below=of c] (d) {Query SQLite; decide GRANTED / DENIED};
 \node[box,below=of d] (e) {Write access log; emit Socket.IO event};
-\node[box,below=of e] (f) {Send \texttt{ALLOW} or \texttt{DENY} to Arduino};
+\node[box,below=of e] (f) {Send \texttt{ALLOW} or \texttt{DENY} to ESP32};
 \node[hw,below=of f] (g) {Servo / LED / buzzer action; auto-close timer};
 \node[term,below=of g] (h) {Dashboard updated; wait for next card};
 \foreach \x/\y in {s/a,a/b,b/c,c/d,d/e,e/f,f/g,g/h} \draw[arr] (\x) -- (\y);
@@ -637,7 +695,7 @@ Figure~\ref{fig:flow} shows the lifecycle of one access attempt from the card ta
 \node[box,right=22mm of au,fill=red!15] (d2) {DENY\\``Revoked''};
 \node[box,below=12mm of au,fill=green!20] (al) {ALLOW\\``Authorized''};
 \node[box,below=of al] (lg) {Insert access\_logs row;\\emit \texttt{scan} event};
-\node[term,below=of lg] (e) {Send command to Arduino; End};
+\node[term,below=of lg] (e) {Send command to ESP32; End};
 \draw[arr] (s) -- (v);
 \draw[arr] (v) -- node[lbl,left]{Yes} (r);
 \draw[arr] (v) -- node[lbl,above]{No} (ig);
@@ -656,168 +714,159 @@ Figure~\ref{fig:flow} shows the lifecycle of one access attempt from the card ta
 \chapter{System Architecture and Detailed Design}
 
 \section{Hardware Circuit Design and GPIO Pin Allocation}
-\subsection{Arduino Uno Configuration}
-The Arduino Uno R3 is connected to the laptop by a USB Type A--B cable, which supplies power, allows uploading of the sketch, and carries the serial link. The sketch is compiled in the Arduino IDE with the board set to \emph{Arduino Uno} and the correct port selected. Serial is initialised at 9600 baud.
+\subsection{ESP32 Configuration}
+The ESP32 development board is powered and programmed through its USB port. The sketch is compiled in the Arduino IDE with the board set to \emph{ESP32 Dev Module}. It joins a 2.4~GHz Wi-Fi network as a station and connects to the server address given in \texttt{config.h}. The USB serial monitor, at 115200 baud, is used only for diagnostic messages.
 
 \subsection{MFRC522 Interfacing and SPI}
-The MFRC522 communicates over the Serial Peripheral Interface (SPI), a synchronous bus with a clock (SCK), master-out-slave-in (MOSI), master-in-slave-out (MISO) and a slave-select line (SS/SDA) chosen by the master. On the Uno the hardware SPI pins are fixed (D11, D12, D13), while SS and RST are configurable.
+The MFRC522 communicates over the Serial Peripheral Interface (SPI), a synchronous bus with a clock (SCK), master-out-slave-in (MOSI), master-in-slave-out (MISO) and a slave-select line (SS/SDA). The firmware assigns these to the GPIOs in Table~\ref{tab:pins} with \texttt{SPI.begin(18, 19, 23, 5)}.
 
 \begin{table}[h]
 \centering
-\caption{MFRC522 to Arduino Uno pin mapping}\label{tab:pins}
+\caption{MFRC522 to ESP32 pin mapping}\label{tab:pins}
 \small
-\begin{tabular}{lll}
-\toprule
-\textbf{MFRC522 pin} & \textbf{Arduino Uno pin} & \textbf{Note}\\
-\midrule
-SDA / SS & Digital 10 & Slave select\\
-SCK & Digital 13 & SPI clock\\
-MOSI & Digital 11 & SPI data to reader\\
-MISO & Digital 12 & SPI data from reader\\
-RST & Digital 9 & Reset\\
-GND & GND & Common ground\\
-VCC & 3.3\,V & \textbf{Not 5\,V}\\
-IRQ & Not connected & Interrupt unused\\
-\bottomrule
-\end{tabular}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline\rowcolor{tablehead}
+\textbf{MFRC522 pin} & \textbf{ESP32 pin} & \textbf{Note}\\\hline
+SDA / SS & GPIO 5 & Slave select\\\hline
+SCK & GPIO 18 & SPI clock\\\hline
+MOSI & GPIO 23 & SPI data to reader\\\hline
+MISO & GPIO 19 & SPI data from reader\\\hline
+RST & GPIO 22 & Reset\\\hline
+GND & GND & Common ground\\\hline
+VCC & 3V3 & \textbf{Not 5\,V}\\\hline
+IRQ & Not connected & Interrupt unused\\\hline
+\end{tabularx}
 \end{table}
 
-\paragraph{Voltage and logic levels.} The MFRC522 is a 3.3~V device (supply typically 2.5--3.3~V per the NXP datasheet~\cite{mfrc522}), so its VCC is taken from the Uno's 3.3~V pin and never from 5~V. The Uno's output pins swing to 5~V, which is above the reader's rated logic level for the SDA, SCK, MOSI and RST inputs. In the built prototype these four lines are connected \emph{directly} to the Uno without a voltage divider or level shifter, and the reader was verified to read card UIDs reliably with this wiring (Section~\ref{sec:hwtest}). MISO is an output of the reader at 3.3~V, which the Uno reads as logic HIGH, so it needs no conversion. Direct wiring is common in hobby builds but is outside the datasheet rating; for long-term use a resistor divider (for example 1~k$\Omega$ in series with 2~k$\Omega$ to ground) or a logic-level converter on the four lines is recommended. The firmware is the same in either case. The Uno's 3.3~V pin supplies only about 50~mA, which is sufficient for the reader but never for the servo.
+\paragraph{Voltage and logic levels.} The MFRC522 and the ESP32 are both 3.3~V devices~\cite{mfrc522,esp32}, so the reader is powered from the 3V3 pin and its signal lines are connected directly, with no voltage divider or level shifter.
 
 \subsection{Servo, LED and Buzzer Connections}
 \begin{table}[h]
 \centering
-\caption{Other peripheral connections (proposed)}
+\caption{Other peripheral connections}
 \small
-\begin{tabularx}{\textwidth}{llX}
-\toprule
-\textbf{Peripheral} & \textbf{Arduino pin} & \textbf{Notes}\\
-\midrule
-SG90 servo signal (orange) & Digital 6 & Via \texttt{Servo} library\\
-SG90 servo power (red) & External 5\,V & Not from the Uno\\
-SG90 servo ground (brown) & External GND and Arduino GND & Common ground\\
-Green LED (anode) & Digital 4 & Through 220\,$\Omega$ resistor\\
-Red LED (anode) & Digital 5 & Through 220\,$\Omega$ resistor\\
-Buzzer (+) & Digital 3 & Active buzzer, or passive with \texttt{tone()}\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline\rowcolor{tablehead}
+\textbf{Peripheral} & \textbf{ESP32 pin} & \textbf{Notes}\\\hline
+SG90 servo signal (orange) & GPIO 13 & Via \texttt{ESP32Servo} library, 50~Hz\\\hline
+SG90 servo power (red) & 5\,V source & Not from the 3V3 pin\\\hline
+SG90 servo ground (brown) & GND & Common ground\\\hline
+Green LED (anode) & GPIO 25 & Through 220\,$\Omega$ resistor\\\hline
+Red LED (anode) & GPIO 26 & Through 220\,$\Omega$ resistor\\\hline
+Buzzer (+) & GPIO 27 & Active buzzer\\\hline
 \end{tabularx}
 \end{table}
 
-\paragraph{Servo power and common ground.} The SG90 operates at roughly 4.8--6~V and can draw several hundred milliamperes when it starts moving or is stalled against a load. This is more than the Uno's regulator or USB port should supply alongside the other parts, and current spikes may cause voltage dips, resets of the Arduino, reader errors and servo jitter. The servo should therefore be powered from a separate, regulated 5~V supply (for example a 5~V/1--2~A adapter or battery pack). The grounds of this supply and the Arduino \emph{must be connected together}; otherwise the PWM signal on D6 has no common reference and the servo will behave erratically. A 100--470~$\mu$F capacitor across the servo supply helps absorb current spikes.
+\paragraph{Servo power and common ground.} The SG90 needs about 5~V and can draw several hundred milliamperes when it starts moving or is stalled. In the present prototype the 5~V pin of an Arduino Uno powered over USB is used only as a power source for the servo; the Uno runs no program for this project. A dedicated regulated 5~V, 1--2~A supply is recommended for later use. The grounds of the servo supply and the ESP32 \emph{must be connected together}, otherwise the PWM signal has no common reference. A 470~$\mu$F capacitor across the servo supply helps absorb current spikes.
 
-\paragraph{Pin-choice notes.} Using the \texttt{Servo} library on the Uno disables \texttt{analogWrite()} on pins 9 and 10; this design does not use PWM on these pins, so there is no conflict. The buzzer on D3 uses \texttt{tone()}, which relies on a different timer.
+\paragraph{Pin-choice notes.} GPIOs 25, 26 and 27 are free output pins that are not used by the reader or servo and do not affect booting. A 5~V buzzer that is weak on 3.3~V should be driven through an NPN transistor.
 
 \subsection{Hardware Block Diagram}
-Figure~\ref{fig:hw} shows how the components are connected to the Arduino Uno and to the laptop.
+Figure~\ref{fig:hw} shows how the components are connected to the ESP32 and how the ESP32 reaches the laptop.
 
 \begin{figure}[h]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
 \node[ext] (pc) at (0,0) {Laptop\\Node.js + SQLite\\+ Dashboard};
-\node[hw,minimum height=2cm,minimum width=2.6cm] (ard) at (5.2,0) {\textbf{Arduino Uno R3}\\ATmega328P};
+\node[hw,minimum height=2cm,minimum width=2.6cm] (mcu) at (5.2,0) {\textbf{ESP32}\\DevKit};
 \node[hw] (rfid) at (9.4,2.4) {MFRC522\\RFID Reader};
 \node[ext] (card) at (13.2,2.4) {RFID card\\/ tag};
 \node[hw] (servo) at (9.4,0) {SG90\\Servo};
-\node[ext] (psu) at (13.2,0) {External 5\,V\\supply};
-\node[hw] (led) at (7.4,-2.6) {Red / Green\\LEDs};
+\node[ext] (psu) at (13.2,0) {5\,V\\supply};
+\node[hw] (led) at (7.4,-2.6) {Green / Red\\LEDs};
 \node[hw] (buz) at (3.0,-2.6) {Buzzer};
-\draw[arr,<->] (pc) -- node[lbl,above]{USB serial} node[lbl,below]{9600 baud} (ard);
-\draw[arr,<->] (ard.north east) -- node[lbl,above left]{SPI (3.3\,V)} (rfid.west);
-\draw[arr] (ard.east) -- node[lbl,above]{D6 (PWM)} (servo.west);
-\draw[arr] (ard.south east) -- node[lbl,right]{D4, D5} (led.north west);
-\draw[arr] (ard.south west) -- node[lbl,left]{D3} (buz.north east);
+\draw[darr,<->] (pc) -- node[lbl,above]{Wi-Fi} node[lbl,below]{WebSocket} (mcu);
+\draw[arr,<->] (mcu.north east) -- node[lbl,above left]{SPI (3.3\,V)} (rfid.west);
+\draw[arr] (mcu.east) -- node[lbl,above]{GPIO 13} (servo.west);
+\draw[arr] (mcu.south east) -- node[lbl,right]{GPIO 25, 26} (led.north west);
+\draw[arr] (mcu.south west) -- node[lbl,left]{GPIO 27} (buz.north east);
 \draw[darr] (card) -- node[lbl,above]{13.56\,MHz} (rfid);
 \draw[arr] (psu) -- node[lbl,above]{5\,V} (servo);
 \end{tikzpicture}}
-\caption{Hardware block diagram (a common ground joins the Arduino and the external servo supply)}\label{fig:hw}
+\caption{Hardware block diagram (a common ground joins the ESP32 and the servo supply)}\label{fig:hw}
 \end{figure}
 
 \subsection{Component Layout and Complete Circuit Diagram}
-\textbf{Component layout.} The MFRC522 reader is mounted at the front edge of the breadboard (or on a small board at the gate post) so that cards can be tapped flat against it. The Arduino Uno sits beside the breadboard and the USB cable runs from it to the laptop. The red and green LEDs and the buzzer are placed next to the reader, visible to the user. The servo is fixed to the prototype gate frame with its horn attached to the gate arm, and the external 5~V supply is placed beside it. Figure~\ref{fig:circuit} gives the complete circuit diagram.
+\textbf{Component layout.} The MFRC522 reader is mounted at the front edge of the breadboard (or on a small board at the gate post) so that cards can be tapped flat against it. The ESP32 sits on the breadboard beside it. The green and red LEDs and the buzzer are placed next to the reader, visible to the user. The servo is fixed to the prototype gate frame with its horn attached to the gate arm, and the 5~V source is placed beside it. Figure~\ref{fig:circuit} gives the complete circuit diagram.
 
 \begin{figure}[h]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[pin/.style={font=\scriptsize\ttfamily},rb/.style={draw,minimum width=9mm,minimum height=4mm,font=\tiny,inner sep=0pt}]
-\node[draw,fill=blue!8,minimum width=3cm,minimum height=8.8cm,anchor=south west] (u) at (-1.5,-4.4) {};
-\node[font=\small\bfseries,rotate=90] at (0,0) {ARDUINO UNO R3};
+\node[draw,fill=blue!8,minimum width=3cm,minimum height=8.8cm,anchor=south west] at (-1.5,-4.4) {};
+\node[font=\small\bfseries,rotate=90] at (0,0) {ESP32 DEVKIT};
 \node[draw,fill=orange!12,minimum width=2.6cm,minimum height=8.8cm,anchor=south west] at (7,-4.4) {};
 \node[font=\small\bfseries,rotate=90] at (8.3,0) {MFRC522};
-\foreach \y/\a/\b in {3.6/D10/SDA,2.4/D11/MOSI,1.2/D13/SCK,0/D9/RST}{
+\foreach \y/\a/\b in {3.6/GPIO5/SDA,2.4/GPIO23/MOSI,1.2/GPIO18/SCK,0/GPIO22/RST}{
   \node[pin,anchor=east] at (1.5,\y) {\a};
   \draw (1.5,\y) -- (7,\y);
   \node[pin,anchor=west] at (7,\y) {\b};
 }
-\draw[arr] (7,-1.2) -- (1.5,-1.2); \node[pin,anchor=east] at (1.5,-1.2) {D12}; \node[pin,anchor=west] at (7,-1.2) {MISO}; 
-\draw (1.5,-2.4) -- (7,-2.4); \node[pin,anchor=east] at (1.5,-2.4) {3.3V}; \node[pin,anchor=west] at (7,-2.4) {VCC};
+\draw[arr] (7,-1.2) -- (1.5,-1.2); \node[pin,anchor=east] at (1.5,-1.2) {GPIO19}; \node[pin,anchor=west] at (7,-1.2) {MISO};
+\draw (1.5,-2.4) -- (7,-2.4); \node[pin,anchor=east] at (1.5,-2.4) {3V3}; \node[pin,anchor=west] at (7,-2.4) {VCC};
 \draw (1.5,-3.6) -- (7,-3.6); \node[pin,anchor=east] at (1.5,-3.6) {GND}; \node[pin,anchor=west] at (7,-3.6) {GND};
 \node[pin,anchor=west] at (7,-3.0) {IRQ (n.c.)};
 % left side
-\node[draw,fill=orange!12,minimum width=2.6cm,minimum height=1.2cm] (sv) at (-6.1,3.6) {\small SG90 servo};
-\draw (-1.5,3.6) -- node[lbl,above]{signal} (-4.8,3.6); \node[pin,anchor=west] at (-1.5,3.9) {D6};
-\node[draw,fill=gray!15,minimum width=2.6cm,minimum height=1.2cm] (ps) at (-6.1,0.9) {\small Ext.\ 5\,V supply};
+\node[draw,fill=orange!12,minimum width=2.6cm,minimum height=1.2cm] at (-6.1,3.6) {\small SG90 servo};
+\draw (-1.5,3.6) -- node[lbl,above]{signal} (-4.8,3.6); \node[pin,anchor=west] at (-1.5,3.9) {GPIO13};
+\node[draw,fill=gray!15,minimum width=2.6cm,minimum height=1.2cm] at (-6.1,0.9) {\small 5\,V supply};
 \draw (-6.8,1.5) -- node[lbl,left]{+5\,V} (-6.8,3.0);
 \draw (-5.4,1.5) -- node[lbl,right]{GND} (-5.4,3.0);
 \draw (-4.8,0.9) -- node[lbl,above]{common GND} (-1.5,0.9); \node[pin,anchor=west] at (-1.5,1.2) {GND};
-\foreach \y/\n/\c in {-0.6/D5/Red LED,-1.8/D4/Green LED}{
+\foreach \y/\n/\c in {-0.6/GPIO25/Green LED,-1.8/GPIO26/Red LED}{
   \node[pin,anchor=west] at (-1.5,\y+0.3) {\n};
   \draw (-1.5,\y) -- (-2.3,\y); \node[rb] at (-2.75,\y) {220}; \draw (-3.2,\y) -- (-4.2,\y);
   \node[draw,fill=yellow!20,font=\scriptsize] at (-4.9,\y) {\c}; \draw (-5.6,\y) -- (-6.2,\y); \node[pin,anchor=east] at (-6.2,\y) {GND};
 }
-\draw (-1.5,-3.0) -- (-4.2,-3.0); \node[pin,anchor=west] at (-1.5,-2.7) {D3};
+\draw (-1.5,-3.0) -- (-4.2,-3.0); \node[pin,anchor=west] at (-1.5,-2.7) {GPIO27};
 \node[draw,fill=yellow!20,font=\scriptsize] at (-4.9,-3.0) {Buzzer}; \draw (-5.6,-3.0) -- (-6.2,-3.0); \node[pin,anchor=east] at (-6.2,-3.0) {GND};
-\node[font=\scriptsize,align=center] at (0,-5.1) {USB to laptop (power, programming, serial)};
-\draw[arr] (0,-4.4) -- (0,-4.85);
+\node[font=\scriptsize,align=center] at (0,-5.1) {USB power and programming; Wi-Fi to laptop};
 \end{tikzpicture}}
-\caption{Complete circuit diagram (the MFRC522 is wired directly to the Uno, as tested; all grounds are common)}\label{fig:circuit}
+\caption{Complete circuit diagram (all grounds are common)}\label{fig:circuit}
 \end{figure}
 
-\section{Serial Communication Protocol and Firmware Architecture}
-The Arduino Uno and the laptop communicate over the USB cable, which appears on the host as a virtual serial port (for example \texttt{/dev/ttyACM0} on Linux or \texttt{COM3} on Windows). The proposed initial configuration is \textbf{9600 baud, 8 data bits, no parity, 1 stop bit (8N1)}.
+\section{WebSocket Communication Protocol and Firmware Architecture}
+The ESP32 and the laptop communicate over the local Wi-Fi network using a WebSocket at \texttt{ws://<laptop-IP>:3000/device}. The same port serves the dashboard.
 
 \subsection{Protocol}
-Messages are ASCII text lines terminated by a newline character (\texttt{\textbackslash n}). Newline framing is necessary because serial is a byte stream and one message may arrive split across several reads or several messages in one read.
+Messages are short text strings, one per WebSocket frame, so no extra line framing is needed.
 
 \begin{table}[h]
 \centering
-\caption{Serial message protocol}
+\caption{WebSocket message protocol}
 \small
-\begin{tabularx}{\textwidth}{llX}
-\toprule
-\textbf{Direction} & \textbf{Message} & \textbf{Meaning}\\
-\midrule
-Arduino $\rightarrow$ Node.js & \texttt{SCAN:A3B2910F} & Card with this UID was read\\
-Arduino $\rightarrow$ Node.js & \texttt{READY} & Firmware has started (after reset)\\
-Arduino $\rightarrow$ Node.js & \texttt{GATE:OPEN} / \texttt{GATE:CLOSED} & Gate state changed\\
-Arduino $\rightarrow$ Node.js & \texttt{PONG} & Reply to \texttt{PING} (heartbeat)\\
-Arduino $\rightarrow$ Node.js & \texttt{TIMEOUT:A3B2910F} & No decision arrived within 3~s; logged as ``Timeout''\\
-Arduino $\rightarrow$ Node.js & \texttt{INFO:<text>} & Diagnostic message (for example reader status)\\
-Node.js $\rightarrow$ Arduino & \texttt{ALLOW} & Open gate, green LED, short beep\\
-Node.js $\rightarrow$ Arduino & \texttt{DENY} & Keep closed, red LED, long beep\\
-Node.js $\rightarrow$ Arduino & \texttt{OPEN} & Manual open from the dashboard\\
-Node.js $\rightarrow$ Arduino & \texttt{CLOSE} & Manual close from the dashboard\\
-Node.js $\rightarrow$ Arduino & \texttt{PING} & Heartbeat request, sent every 5~s\\
-Node.js $\rightarrow$ Arduino & \texttt{STATUS} & Ask for the current gate state\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline\rowcolor{tablehead}
+\textbf{Direction} & \textbf{Message} & \textbf{Meaning}\\\hline
+ESP32 $\rightarrow$ Server & \texttt{AUTH:<token>} & First message; device authentication\\\hline
+Server $\rightarrow$ ESP32 & \texttt{AUTHOK} & Device accepted\\\hline
+ESP32 $\rightarrow$ Server & \texttt{READY} & Firmware ready\\\hline
+ESP32 $\rightarrow$ Server & \texttt{SCAN:A3B2910F} & Card with this UID was read\\\hline
+Server $\rightarrow$ ESP32 & \texttt{ALLOW} / \texttt{DENY} & Access decision\\\hline
+ESP32 $\rightarrow$ Server & \texttt{TIMEOUT:A3B2910F} & No decision within 3~s; logged as ``Timeout\\\hline
+ESP32 $\rightarrow$ Server & \texttt{GATE:OPEN} / \texttt{GATE:CLOSED} & Actual gate state and acknowledgement\\\hline
+Server $\rightarrow$ ESP32 & \texttt{OPEN} / \texttt{CLOSE} & Manual control from the dashboard\\\hline
+Server $\rightarrow$ ESP32 & \texttt{STATUS} & Ask for the current gate state\\\hline
+Both & \texttt{PING} / \texttt{PONG} & Keep-alive (message level)\\\hline
+ESP32 $\rightarrow$ Server & \texttt{INFO:<text>} & Diagnostic message (for example reader status)\\\hline
 \end{tabularx}
 \end{table}
 
-The \texttt{SCAN}, \texttt{ALLOW}, \texttt{DENY}, \texttt{OPEN} and \texttt{CLOSE} messages form the minimum protocol; \texttt{READY}, \texttt{GATE}, \texttt{TIMEOUT}, \texttt{INFO}, \texttt{PING}, \texttt{PONG} and \texttt{STATUS} support monitoring and error handling.
-
-\subsection{Parsing, Timeouts and Disconnection}
+\subsection{Authentication, Timeouts and Disconnection}
 \begin{itemize}[leftmargin=*]
-\item \textbf{Parsing.} The backend uses a line parser; each line is trimmed, split at the first colon into a command and a payload, and validated (the UID must match a hexadecimal pattern such as \texttt{\textasciicircum[0-9A-F]\{8,20\}\$}). Unknown or malformed lines are logged and ignored.
-\item \textbf{Response timeout.} After sending \texttt{SCAN}, the Arduino waits a bounded time (proposed 3 seconds) for \texttt{ALLOW} or \texttt{DENY}. If none arrives, it treats the scan as denied, shows an error indication and does not open the gate.
-\item \textbf{Disconnected device.} If the serial port closes or errors, the backend marks the Arduino as disconnected, broadcasts that status, and retries opening the port every 3~seconds. A heartbeat \texttt{PING} is sent every 5~seconds; if nothing has been received for 15~seconds the port is closed and reopened. Manual gate commands are rejected with a clear message while disconnected.
-\item \textbf{Reset on connect.} The Uno normally resets when a serial connection is opened, so the backend should wait about two seconds or for \texttt{READY} before sending commands.
+\item \textbf{Device authentication.} The first message must be \texttt{AUTH:} followed by the shared \texttt{DEVICE\_TOKEN}. The server compares it in constant time, refuses the device if the token is wrong, and closes a connection that does not authenticate within 5~seconds. A token shorter than 16 characters is never accepted.
+\item \textbf{Validation.} Each message is split at the first colon into a command and a value. A UID must be 8 to 20 hexadecimal characters; unknown messages are logged and ignored.
+\item \textbf{Response timeout.} After sending \texttt{SCAN}, the ESP32 waits 3~seconds for \texttt{ALLOW} or \texttt{DENY}. If none arrives it treats the scan as denied.
+\item \textbf{Disconnection.} The server pings every 10~seconds and the ESP32 runs its own heartbeat, so a dead link is detected in about 20~seconds. The ESP32 retries the server every 3~seconds and Wi-Fi every 10~seconds. While it is offline the gate state is shown as unknown and manual commands are refused.
+\item \textbf{Manual commands.} The dashboard reports success only when the ESP32 confirms the new gate state within 3~seconds.
 \end{itemize}
 
 \subsection{Firmware Architecture}
-The Arduino firmware is written without blocking delays in the main loop. On every pass of \texttt{loop()} it reads any incoming command line, checks the reader for a new card, checks whether the response timeout has expired, closes the gate when the open time is over, and updates the LED and buzzer patterns using \texttt{millis()} timers. This lets the Arduino keep reading serial commands and cards while the gate is open. A periodic health check reads the MFRC522 version register and re-initialises the reader if it stops responding.
+The firmware is written without blocking delays in the main loop. On every pass of \texttt{loop()} it processes network messages, checks the Wi-Fi connection, reads a card, checks the response timeout, closes the gate when the open time is over, updates the LED and buzzer patterns with \texttt{millis()} timers and checks the health of the MFRC522, which is re-initialised if it stops responding. Optional feedback code is kept separate in \texttt{feedback.h}, and settings that are private to one installation are kept in \texttt{config.h}.
 
 \section{System Use Case Modeling}
-Figure~\ref{fig:usecase} shows the actors and use cases. The administrator manages cards, permissions, logs and the gate through the dashboard, the card holder scans a card, and the Arduino hardware carries out the gate action.
+Figure~\ref{fig:usecase} shows the actors and use cases. The administrator manages cards, permissions, logs and the gate through the dashboard, the card holder scans a card, and the ESP32 gate hardware carries out the gate action.
 
 \begin{figure}[h]
 \centering
@@ -836,7 +885,7 @@ Figure~\ref{fig:usecase} shows the actors and use cases. The administrator manag
 \node[draw,ellipse,font=\scriptsize,align=center] (c3) at (7.6,2.2) {Operate gate / feedback};
 \node[font=\small,align=center] (adm) at (-2,4.4) {\textbf{Administrator}\\(actor)};
 \node[font=\small,align=center] (hol) at (13,5.4) {\textbf{Card holder}\\(actor)};
-\node[font=\small,align=center] (ard) at (13,2.2) {\textbf{Arduino /}\\\textbf{gate hardware}\\(actor)};
+\node[font=\small,align=center] (ard) at (13,2.2) {\textbf{ESP32 /}\\\textbf{gate hardware}\\(actor)};
 \foreach \u in {u1,u2,u3,u4,u5,u6} \draw (adm.east) -- (\u.west);
 \draw (hol.west) -- (c1.east);
 \draw (ard.west) -- (c3.east);
@@ -903,17 +952,15 @@ SQLite stores all data in a single file, \texttt{gate.db}, that is persistent ac
 \centering
 \caption{Table \texttt{cards}}
 \small
-\begin{tabularx}{\textwidth}{llX}
-\toprule
-\textbf{Column} & \textbf{Type} & \textbf{Description / constraint}\\
-\midrule
-id & INTEGER & Primary key, auto-increment\\
-uid & TEXT & Card UID; \texttt{UNIQUE NOT NULL}\\
-holder\_name & TEXT & Name of the cardholder; \texttt{NOT NULL}\\
-is\_authorized & BOOLEAN (0/1) & 1 = access allowed; default 1\\
-created\_at & TIMESTAMP & Registration time; default current time\\
-updated\_at & TIMESTAMP & Last change time\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline\rowcolor{tablehead}
+\textbf{Column} & \textbf{Type} & \textbf{Description / constraint}\\\hline
+id & INTEGER & Primary key, auto-increment\\\hline
+uid & TEXT & Card UID; \texttt{UNIQUE NOT NULL}\\\hline
+holder\_name & TEXT & Name of the cardholder; \texttt{NOT NULL}\\\hline
+is\_authorized & BOOLEAN (0/1) & 1 = access allowed; default 1\\\hline
+created\_at & TIMESTAMP & Registration time; default current time\\\hline
+updated\_at & TIMESTAMP & Last change time\\\hline
 \end{tabularx}
 \end{table}
 
@@ -921,16 +968,14 @@ updated\_at & TIMESTAMP & Last change time\\
 \centering
 \caption{Table \texttt{access\_logs}}
 \small
-\begin{tabularx}{\textwidth}{llX}
-\toprule
-\textbf{Column} & \textbf{Type} & \textbf{Description / constraint}\\
-\midrule
-id & INTEGER & Primary key, auto-increment\\
-uid & TEXT & Scanned UID (may be unregistered, so not a foreign key)\\
-access\_status & TEXT & \texttt{GRANTED} or \texttt{DENIED}\\
-reason & TEXT & Authorized / Unregistered card / Access revoked / Manual / Timeout\\
-timestamp & TIMESTAMP & Time of the attempt; default current time\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline\rowcolor{tablehead}
+\textbf{Column} & \textbf{Type} & \textbf{Description / constraint}\\\hline
+id & INTEGER & Primary key, auto-increment\\\hline
+uid & TEXT & Scanned UID (may be unregistered, so not a foreign key)\\\hline
+access\_status & TEXT & \texttt{GRANTED} or \texttt{DENIED}\\\hline
+reason & TEXT & Authorized / Unregistered card / Access revoked / Manual / Timeout\\\hline
+timestamp & TIMESTAMP & Time of the attempt; default current time\\\hline
 \end{tabularx}
 \end{table}
 
@@ -993,7 +1038,7 @@ Figure~\ref{fig:seq} shows the sequence of messages for one RFID access attempt,
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
 \def\H{-11.4}
-\foreach \x/\n in {0/Card,3/Arduino,6.2/Backend,9.4/SQLite,12.6/Dashboard} {
+\foreach \x/\n in {0/Card,3/ESP32,6.2/Backend,9.4/SQLite,12.6/Dashboard} {
   \node[box,minimum width=2.3cm] at (\x,0) {\n};
   \draw[dashed,gray] (\x,-0.45) -- (\x,\H);
 }
@@ -1010,17 +1055,17 @@ Figure~\ref{fig:seq} shows the sequence of messages for one RFID access attempt,
 \node[font=\scriptsize,fill=green!15,draw,align=center] at (3,-8.2) {servo opens,\\green LED, beep};
 \msg{3}{6.2}{-9.1}{\texttt{GATE:OPEN}}{arr}
 \msg{6.2}{12.6}{-9.9}{emit \texttt{gate}}{arr}
-\node[font=\scriptsize,fill=green!15,draw,align=center] at (3,-10.6) {after 5\,s: close};
+\node[font=\scriptsize,fill=green!15,draw,align=center] at (3,-10.6) {after 3\,s: close};
 \end{tikzpicture}}
 \caption{Sequence diagram of an RFID access attempt}\label{fig:seq}
 \end{figure}
 
 \subsection{Real-Time Communication}
-The backend runs a Socket.IO server alongside Express. Browsers connect after login (the token is checked in the handshake). The server emits events to all connected dashboards:
+The backend runs a Socket.IO server for the dashboards alongside Express and the device WebSocket server. Browsers connect after login (the token is checked in the handshake). The server emits events to all connected dashboards:
 \begin{itemize}[leftmargin=*,itemsep=0pt]
 \item \texttt{scan}: \{uid, holder, status, reason, time\} for each scan;
 \item \texttt{gate}: \{state\} when the gate opens or closes;
-\item \texttt{device}: \{connected\} when the Arduino connects or disconnects;
+\item \texttt{device}: \{connected, ip, since, gate\} when the ESP32 connects or disconnects;
 \item \texttt{cards\_changed}: prompts clients to refresh the card table after any change.
 \end{itemize}
 Events are pushed over a persistent WebSocket connection~\cite{rfc6455,socketio}, so the dashboard updates within milliseconds without polling.
@@ -1029,7 +1074,7 @@ Events are pushed over a persistent WebSocket connection~\cite{rfc6455,socketio}
 \subsection{Dashboard Design}
 The browser dashboard, protected by administrator login, has the following panels:
 \begin{itemize}[leftmargin=*,itemsep=0pt]
-\item \textbf{Status bar:} Arduino connection indicator and gate state (open/closed).
+\item \textbf{Status bar:} ESP32 connection indicator with IP address and gate state (open, closed or unknown).
 \item \textbf{Live scan feed:} the latest scans with UID, holder (if known), result and time.
 \item \textbf{Card management:} table of cards with search/filter, add-card form, authorise/revoke toggle, edit and delete.
 \item \textbf{Access history:} paginated log with filters by status, UID and date.
@@ -1040,19 +1085,18 @@ The browser dashboard, protected by administrator login, has the following panel
 \centering
 \caption{REST API}\label{tab:api}
 \small
-\begin{tabularx}{\textwidth}{llX}
-\toprule
-\textbf{Method \& path} & \textbf{Auth} & \textbf{Description}\\
-\midrule
-POST /api/login & No & Admin login; returns a session token\\
-GET /api/cards?q= & Yes & List/search cards\\
-POST /api/cards & Yes & Register card (uid, holder\_name)\\
-PATCH /api/cards/:id & Yes & Update name or authorisation\\
-DELETE /api/cards/:id & Yes & Delete card\\
-GET /api/logs?status=\&from=\&to= & Yes & Filtered access history\\
-POST /api/gate/open, /api/gate/close & Yes & Manual gate control\\
-GET /api/status & Yes & Arduino connection and gate state\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline\rowcolor{tablehead}
+\textbf{Method \& path} & \textbf{Auth} & \textbf{Description}\\\hline
+POST /api/login & No & Admin login; returns a session token\\\hline
+GET /api/cards?q= & Yes & List/search cards\\\hline
+POST /api/cards & Yes & Register card (uid, holder\_name)\\\hline
+PATCH /api/cards/:id & Yes & Update name or authorisation\\\hline
+DELETE /api/cards/:id & Yes & Delete card\\\hline
+GET /api/logs?status=\&from=\&to= & Yes & Filtered access history\\\hline
+POST /api/gate/open, /api/gate/close & Yes & Manual gate control\\\hline
+GET /api/status & Yes & ESP32 connection and gate state\\\hline
+POST /api/logout & Yes & End the session\\\hline
 \end{tabularx}
 \end{table}
 
@@ -1061,15 +1105,14 @@ GET /api/status & Yes & Arduino connection and gate state\\
 \centering
 \caption{LED and buzzer feedback}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{4.2cm}>{\raggedright}p{2.2cm}>{\raggedright}p{1.6cm}>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Event} & \textbf{Green LED} & \textbf{Red LED} & \textbf{Buzzer and gate}\\
-\midrule
-Authorised card or manual open & On while open & Off & One short beep; gate opens and closes after 5~s\\
-Unregistered or revoked card & Off & 1~s & One long beep; gate stays closed\\
-Server not answering (3~s) & Off & 1~s & Two short beeps; gate stays closed\\
-Power-on & Blink & Blink & One beep; gate closed\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright}p{4.2cm}|>{\raggedright}p{2.2cm}|>{\raggedright}p{1.6cm}|>{\raggedright\arraybackslash}X|}
+\hline\rowcolor{tablehead}
+\textbf{Event} & \textbf{Green LED} & \textbf{Red LED} & \textbf{Buzzer and gate}\\\hline
+Authorised card & On while open & Off & One short beep; gate opens and closes after 3~s\\\hline
+Manual open & On while open & Off & No beep; gate opens and closes after 3~s\\\hline
+Unregistered or revoked card & Off & 1~s & One long beep; gate stays closed\\\hline
+Server not connected & Off & 1~s & One long beep; gate stays closed\\\hline
+No answer within 3~s & Off & 1~s & Two short beeps; gate stays closed\\\hline
 \end{tabularx}
 \end{table}
 
@@ -1086,15 +1129,15 @@ The system is divided into twelve modules. For each module the purpose, inputs, 
 \subsection{Module 2: RFID Card Detection Module}
 \textbf{Purpose.} Read the UID of cards and tags presented to the reader.\\
 \textbf{Input.} 13.56~MHz field response from a card.\\
-\textbf{Processing.} The Arduino polls \texttt{PICC\_IsNew\-Card\-Present()} and \texttt{PICC\_Read\-Card\-Serial()}, converts UID bytes to uppercase hex, applies a short debounce so the same card held on the reader is not reported repeatedly, and halts the card.\\
+\textbf{Processing.} The ESP32 polls \texttt{PICC\_IsNew\-Card\-Present()} and \texttt{PICC\_Read\-Card\-Serial()}, converts UID bytes to uppercase hex, halts the card, and ignores the same card for 1.5~s so that a card held on the reader is not reported repeatedly.\\
 \textbf{Output.} UID string handed to Module 3.\\
 \textbf{Interaction.} Source of every scan event for Modules 3 and 6.
 
-\subsection{Module 3: Serial Communication Module}
-\textbf{Purpose.} Provide a reliable bidirectional link between Arduino and Node.js.\\
-\textbf{Input.} Lines from the serial port; commands from Modules 6 and 7/10.\\
-\textbf{Processing.} Opens the port at 9600 baud, frames messages by newline, parses commands, writes outgoing commands terminated with newline, and reopens the port after loss.\\
-\textbf{Output.} Parsed events (\texttt{scan}, \texttt{ready}, \texttt{gate}) and transmitted commands.\\
+\subsection{Module 3: WebSocket Communication Module}
+\textbf{Purpose.} Provide an authenticated two-way link between the ESP32 and Node.js over Wi-Fi.\\
+\textbf{Input.} WebSocket messages from the ESP32; commands from Modules 6 and 10.\\
+\textbf{Processing.} Authenticates the device by its token, parses each message, sends commands, keeps one active device connection and drops a silent one.\\
+\textbf{Output.} Scan, timeout and gate-state events; transmitted commands.\\
 \textbf{Interaction.} Connects Modules 2, 6, 7 and 12.
 
 \subsection{Module 4: RFID Card Registration Module}
@@ -1121,8 +1164,8 @@ The system is divided into twelve modules. For each module the purpose, inputs, 
 \subsection{Module 7: Automated Gate Control Module}
 \textbf{Purpose.} Physically operate the gate and signal the result.\\
 \textbf{Input.} \texttt{ALLOW}, \texttt{DENY}, \texttt{OPEN}, \texttt{CLOSE}.\\
-\textbf{Processing.} Moves servo, switches LEDs, drives buzzer, runs the non-blocking auto-close timer.\\
-\textbf{Output.} Gate position and feedback; optional \texttt{GATE:*} status message.\\
+\textbf{Processing.} Moves servo, switches LEDs, drives buzzer, runs the non-blocking auto-close timer and reports the gate state.\\
+\textbf{Output.} Gate position and feedback; \texttt{GATE:*} status message.\\
 \textbf{Interaction.} Receives commands from Module 3; state reported to Module 11.
 
 \subsection{Module 8: Database Management Module}
@@ -1155,63 +1198,67 @@ The system is divided into twelve modules. For each module the purpose, inputs, 
 
 \subsection{Module 12: Error Handling and Device Monitoring Module}
 \textbf{Purpose.} Keep the system safe and informative when something fails.\\
-\textbf{Input.} Serial errors/close events, malformed lines, database exceptions, missing responses.\\
-\textbf{Processing.} Reconnection with back-off, optional heartbeat (\texttt{PING}/\texttt{PONG}), discarding invalid messages, catching database errors and defaulting to \texttt{DENY}, timeout handling on both sides.\\
+\textbf{Input.} Wi-Fi loss, closed or silent connections, malformed messages, database exceptions, missing responses.\\
+\textbf{Processing.} Automatic reconnection, heartbeat, discarding invalid messages, catching database errors and defaulting to \texttt{DENY}, timeout handling on both sides.\\
 \textbf{Output.} Status events, error logs and dashboard warnings.\\
 \textbf{Interaction.} Supervises Modules 3, 6 and 8.
 
 \chapter{Implementation}
 
-\section{Embedded Arduino Firmware (\texttt{gate.ino})}
+\section{Embedded ESP32 Firmware (\texttt{esp32\_gate.ino})}
 The firmware performs the following steps:
 \begin{enumerate}[leftmargin=*,itemsep=0pt]
-\item \textbf{Initialisation:} start serial at 9600, initialise SPI and the MFRC522 (\texttt{PCD\_Init()}), attach the servo and move it to the closed position, set LED/buzzer pins, send \texttt{READY}.
+\item \textbf{Initialisation:} start the serial monitor, initialise SPI and the MFRC522 (\texttt{PCD\_Init()}), attach the servo and move it to the closed position, set the LED and buzzer pins.
+\item \textbf{Connection:} join the Wi-Fi network, open the WebSocket and authenticate with the device token.
 \item \textbf{Card detection:} in \texttt{loop()}, poll for a new card and read its serial number.
-\item \textbf{UID extraction and formatting:} convert each UID byte to two uppercase hex digits and concatenate.
-\item \textbf{Send:} print \texttt{SCAN:<UID>} followed by a newline; record the time and set a waiting flag.
-\item \textbf{Receive decision:} accumulate incoming characters until newline, then dispatch \texttt{ALLOW}, \texttt{DENY}, \texttt{OPEN}, \texttt{CLOSE} or \texttt{PING}.
-\item \textbf{Servo:} open or close using \texttt{Servo.write()}.
-\item \textbf{Auto-close:} compare \texttt{millis()} with the open time; close after the interval without blocking the loop.
-\item \textbf{Timeout:} if the waiting flag is set and no reply arrives within 3~s, indicate an error (red LED, two beeps) and keep the gate closed.
+\item \textbf{UID formatting:} convert each UID byte to two uppercase hexadecimal digits.
+\item \textbf{Send:} send \texttt{SCAN:<UID>}, record the time and set a waiting flag.
+\item \textbf{Receive decision:} dispatch \texttt{ALLOW}, \texttt{DENY}, \texttt{OPEN}, \texttt{CLOSE}, \texttt{PING} or \texttt{STATUS}.
+\item \textbf{Gate control:} open or close the servo and report the new state; close automatically after 3~s without blocking the loop.
+\item \textbf{Timeout:} if no reply arrives within 3~s, signal an error and keep the gate closed.
 \end{enumerate}
 
-The pin numbers, servo angles, open time (5~s), response timeout (3~s), repeat guard (1.5~s) and buzzer type are constants at the top of the sketch, so they can be changed without touching the logic. Listings~\ref{lst:fw1} to~\ref{lst:fw3} show the main parts of the firmware.
+The pin numbers, servo angles, open time (3~s), response timeout (3~s) and repeat guard (1.5~s) are constants at the top of the sketch. Listings~\ref{lst:fw1} to~\ref{lst:fw3} show the main parts of the firmware.
 
-\lstinputlisting[language=C++,firstline=154,lastline=181,firstnumber=154,caption={Firmware: handling commands from the backend (\texttt{gate.ino})},label={lst:fw1}]{../legacy_uno_serial/firmware/gate/gate.ino}
+\lstinputlisting[language=C++,firstline=87,lastline=127,firstnumber=87,caption={Firmware: handling commands from the backend (\texttt{esp32\_gate.ino})},label={lst:fw1}]{../firmware/esp32_gate/esp32_gate.ino}
 
-\lstinputlisting[language=C++,firstline=209,lastline=243,firstnumber=209,caption={Firmware: reading a card and the response timeout (\texttt{gate.ino})},label={lst:fw2}]{../legacy_uno_serial/firmware/gate/gate.ino}
+\lstinputlisting[language=C++,firstline=195,lastline=233,firstnumber=195,caption={Firmware: reading a card and the response timeout (\texttt{esp32\_gate.ino})},label={lst:fw2}]{../firmware/esp32_gate/esp32_gate.ino}
 
-\lstinputlisting[language=C++,firstline=292,lastline=300,firstnumber=292,caption={Firmware: main loop (\texttt{gate.ino})},label={lst:fw3}]{../legacy_uno_serial/firmware/gate/gate.ino}
+\lstinputlisting[language=C++,firstline=279,firstnumber=279,caption={Firmware: main loop (\texttt{esp32\_gate.ino})},label={lst:fw3}]{../firmware/esp32_gate/esp32_gate.ino}
 
-A separate sketch, \texttt{hardware\_test.ino}, is used first to check the wiring: it reports whether the MFRC522 is detected, blinks the LEDs, sounds the buzzer, swings the servo and prints the UID of every card tapped.
+A separate sketch, \texttt{esp32\_hardware\_test.ino}, is uploaded first to check the wiring: it prints the UID of every card tapped and opens the servo for 3~s, without using Wi-Fi.
 
-\section{Backend: Serial Link, Validation and REST API}
-The backend is a single Node.js process (\texttt{server/index.js}) that owns the serial port, the database and the web server. It finds the Arduino automatically by its USB vendor ID, or uses the port named in the \texttt{.env} file, waits for the \texttt{READY} message, reconnects every 3~seconds if the cable is unplugged and sends a \texttt{PING} heartbeat every 5~seconds. Scans are validated by \texttt{handleScan()} (Listing~\ref{lst:be}), which looks the UID up in SQLite using prepared statements, writes the access log and answers the Arduino. The REST endpoints of Table~\ref{tab:api} are protected by the administrator token.
+\section{Backend: Device Link, Validation and REST API}
+The backend is a single Node.js process (\texttt{server/index.js}) that owns the database, the web server and the device connection. It accepts the ESP32 on the WebSocket path \texttt{/device} only after token authentication, keeps one active device and removes it if it stops answering pings. Scans are validated by \texttt{handleScan()} (Listing~\ref{lst:be}), which looks the UID up in SQLite using prepared statements, writes the access log and answers the ESP32. A repeat of the same card within one second receives the same answer without a second log entry. The REST endpoints of Table~\ref{tab:api} are protected by the administrator session token.
 
-\lstinputlisting[language=Java,firstline=135,lastline=192,firstnumber=135,caption={Backend: parsing serial lines and validating a scan (\texttt{server/index.js})},label={lst:be}]{../legacy_uno_serial/server/index.js}
+\lstinputlisting[language=Java,firstline=175,lastline=213,firstnumber=175,caption={Backend: validating a scan (\texttt{server/index.js})},label={lst:be}]{../server/index.js}
 
 \section{Web Dashboard}
-The dashboard is a static page (\texttt{public/index.html}, \texttt{style.css} and \texttt{app.js}) served by Express. After login it connects to Socket.IO with the session token and shows the Arduino connection and gate status, a live feed of scans with a \emph{Register} button for unknown cards, the searchable card table with grant, revoke, rename and delete actions, the filtered and paginated access history, and the \emph{Open gate} and \emph{Close gate} buttons. Socket.IO events (\texttt{scan}, \texttt{gate}, \texttt{device} and \texttt{cards\_changed}) update the page without refreshing.
+The dashboard is a static page (\texttt{public/index.html}, \texttt{style.css} and \texttt{app.js}) served by Express. After login it connects to Socket.IO with the session token and shows the ESP32 connection and gate state, a live feed of scans with a \emph{Register} button for unknown cards, the searchable card table with grant, revoke, rename and delete actions, the filtered and paginated access history, and the \emph{Open gate} and \emph{Close gate} buttons. Socket.IO events (\texttt{scan}, \texttt{gate}, \texttt{device} and \texttt{cards\_changed}) update the page without refreshing.
 
 \section{Build, Upload and Deployment Workflow}
 \begin{enumerate}[leftmargin=*,itemsep=0pt]
-\item Install the Arduino IDE and the \texttt{MFRC522} library; upload \texttt{hardware\_test.ino}, check the reader, LEDs, buzzer and servo, and note the UIDs of the cards.
-\item Upload \texttt{gate.ino} and close the Serial Monitor so that the COM port is free.
-\item Install Node.js (LTS) and run \texttt{npm install} in the project folder.
-\item Copy \texttt{.env.example} to \texttt{.env}; set \texttt{SERIAL\_PATH} (or leave \texttt{auto}) and create the administrator password hash with \texttt{npm run hash-password}.
-\item Start the server with \texttt{npm start} and open \texttt{http://localhost:3000} in a browser.
+\item Install the Arduino IDE, the ESP32 board package and the \texttt{MFRC522}, \texttt{ESP32Servo} and \texttt{WebSockets} libraries.
+\item Upload \texttt{esp32\_hardware\_test.ino}, check the reader and servo, and note the UIDs of the cards.
+\item Install Node.js (version 20.12 or newer) and run \texttt{npm install} in the project folder.
+\item Copy \texttt{.env.example} to \texttt{.env}; create the device token with \texttt{npm run device-token} and the administrator password hash with \texttt{npm run hash-password}.
+\item Start the server with \texttt{npm start} and note the IP address it prints.
+\item Copy \texttt{config.example.h} to \texttt{config.h}, enter the Wi-Fi details, server IP address and device token, and upload \texttt{esp32\_gate.ino}.
+\item Open \texttt{http://localhost:3000} in a browser and log in.
 \end{enumerate}
 
 \begin{lstlisting}[language={},numbers=none,caption={Project directory structure}]
 aishuu/
   firmware/
-    hardware_test/hardware_test.ino   # wiring test sketch
-    gate/gate.ino                     # gate firmware
+    esp32_hardware_test/                      # wiring test sketch
+    esp32_gate/  esp32_gate.ino               # gate firmware
+                 feedback.h  config.example.h # LEDs/buzzer, settings
   server/
-    index.js   db.js   auth.js        # backend, database, login
-    hash-password.js   list-ports.js  # helper scripts
-  public/ (index.html, style.css, app.js)   # dashboard
-  report/ (report.tex)                # this report
+    index.js   db.js   auth.js                # backend, database, login
+    fake-esp32.js   tests/e2e.test.js         # simulated device, tests
+    gen-device-token.js  hash-password.js     # helper scripts
+  public/ (index.html, style.css, app.js)     # dashboard
+  report/ (report.tex)                        # this report
   .env.example   package.json   README.md
 \end{lstlisting}
 
@@ -1219,33 +1266,46 @@ aishuu/
 
 \section{Verification Strategy and Test Setup}
 \begin{itemize}[leftmargin=*]
-\item \textbf{Unit testing:} validation function (registered/revoked/unregistered), UID format parser, serial line parser and database helper functions, using a test runner such as Jest or the built-in Node.js test runner, with an in-memory SQLite database.
-\item \textbf{Integration testing:} REST endpoints with an HTTP test client; Socket.IO events; backend with a simulated serial port (e.g.\ SerialPort's mock binding).
-\item \textbf{Hardware testing:} RFID read range and reliability with each card/tag, servo travel and no-jitter operation, LED/buzzer feedback, behaviour when the USB cable is unplugged and replugged, and power-supply stability while the servo moves.
-\item \textbf{Database testing:} unique UID constraint, persistence after restart, concurrent log writes and correct timestamps.
-\item \textbf{System testing:} end-to-end scenarios (authorised, revoked, unregistered, manual open/close, backend stopped, timeout) as in Table~\ref{tab:tests}.
+\item \textbf{Automated end-to-end testing:} \texttt{npm test} starts the real server with a temporary database and connects a simulated ESP32 (\texttt{server/fake-esp32.js}) that uses the same protocol as the firmware.
+\item \textbf{Hardware testing:} RFID read reliability with each card and tag, servo travel, LED and buzzer feedback, Wi-Fi reconnection and power stability while the servo moves.
+\item \textbf{System testing:} end-to-end scenarios on the real prototype as in Table~\ref{tab:tests}.
 \end{itemize}
 
-The test setup consists of the assembled prototype (Arduino Uno, MFRC522, SG90 servo, LEDs and buzzer), a laptop running the backend, and a browser showing the dashboard.
+The hardware test setup consists of the assembled prototype (ESP32, MFRC522, SG90 servo, LEDs and buzzer), a laptop running the backend on the same Wi-Fi network, and a browser showing the dashboard.
+
+\section{Automated Test Results}
+The automated tests were run against the simulated ESP32 and all four passed (Table~\ref{tab:auto}). They verify the backend and the protocol; they do not exercise the physical board.
+
+\begin{table}[h]
+\centering
+\caption{Automated end-to-end test results}\label{tab:auto}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright}X|>{\raggedright\arraybackslash}p{2cm}|}
+\hline\rowcolor{tablehead}
+\textbf{Test} & \textbf{Result}\\\hline
+Administrator routes need a login & Passed\\\hline
+A device with a wrong token is refused & Passed\\\hline
+Full access flow: unregistered, registered, revoked and malformed cards, duplicate scans, auto-close, manual control, delete, disconnect and reconnect & Passed\\\hline
+A manual command is not reported as successful if the device never confirms it & Passed\\\hline
+\end{tabularx}
+\end{table}
 
 \section{Hardware Verification}\label{sec:hwtest}
-The RFID reader was first tested on its own with a simple sketch that prints the UID of every card brought near it. The reader was connected directly to the Arduino Uno as in Table~\ref{tab:pins}, without voltage dividers, and it read the cards and key-fob tags correctly. The \texttt{hardware\_test.ino} sketch repeats this test and also checks the version register of the MFRC522, the LEDs, the buzzer and the servo.
+The wiring of Table~\ref{tab:pins} was first tested with \texttt{esp32\_hardware\_test.ino}, which reads card UIDs and moves the servo without using Wi-Fi.
 
 \begin{table}[h]
 \centering
 \caption{Hardware verification checklist (to be completed with observed results)}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{4.6cm}>{\raggedright}X>{\raggedright\arraybackslash}p{2.6cm}}
-\toprule
-\textbf{Check} & \textbf{Expected} & \textbf{Observed}\\
-\midrule
-MFRC522 version register & 0x91 / 0x92 (genuine) or 0x88 / 0xB2 (clone) & [record]\\
-Card and tag UID read & UID printed on each tap & Working\\
-Green and red LED & Each lights when tested & [record]\\
-Buzzer & Audible beep & [record]\\
-Servo travel & Moves 0$^\circ$ $\rightarrow$ 90$^\circ$ $\rightarrow$ 0$^\circ$ without jitter & [record]\\
-Power stability & No reset when servo moves (external 5~V supply) & [record]\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright}p{4.6cm}|>{\raggedright}X|>{\raggedright\arraybackslash}p{2.6cm}|}
+\hline\rowcolor{tablehead}
+\textbf{Check} & \textbf{Expected} & \textbf{Observed}\\\hline
+Card and tag UID read & UID printed on each tap & Working\\\hline
+Servo travel & Moves 0$^\circ$ $\rightarrow$ 90$^\circ$ $\rightarrow$ 0$^\circ$ without jitter & Working\\\hline
+Wi-Fi and server connection & Serial monitor shows ``authenticated & [record]\\\hline
+Green and red LED & Light as in the feedback table & [record]\\\hline
+Buzzer & Audible beep & [record]\\\hline
+Power stability & No ESP32 reset when the servo moves & [record]\\\hline
 \end{tabularx}
 \end{table}
 
@@ -1254,54 +1314,54 @@ Power stability & No reset when servo moves (external 5~V supply) & [record]\\
 \centering
 \caption{Sample system test cases (to be filled with observed results)}\label{tab:tests}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{0.9cm}>{\raggedright}p{4.4cm}>{\raggedright}X>{\raggedright\arraybackslash}p{2.4cm}}
-\toprule
-\textbf{ID} & \textbf{Scenario} & \textbf{Expected result} & \textbf{Actual}\\
-\midrule
-T1 & Scan authorized card & Gate opens, green LED, log GRANTED & [to be recorded]\\
-T2 & Scan revoked card & Gate stays closed, red LED, log DENIED (revoked) & [to be recorded]\\
-T3 & Scan unknown card & Denied, log DENIED (unregistered) & [to be recorded]\\
-T4 & Gate auto-close & Gate closes after set interval & [to be recorded]\\
-T5 & Backend stopped, scan card & Gate remains closed after timeout & [to be recorded]\\
-T6 & Unplug USB & Dashboard shows disconnected; reconnects on replug & [to be recorded]\\
-T7 & Restart server & Cards and logs still present & [to be recorded]\\
-T8 & Register duplicate UID & Rejected with error message & [to be recorded]\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright}p{0.9cm}|>{\raggedright}p{4.4cm}|>{\raggedright}X|>{\raggedright\arraybackslash}p{2.4cm}|}
+\hline\rowcolor{tablehead}
+\textbf{ID} & \textbf{Scenario} & \textbf{Expected result} & \textbf{Actual}\\\hline
+T1 & Scan authorized card & Gate opens, green LED, log GRANTED & [to be recorded]\\\hline
+T2 & Scan revoked card & Gate stays closed, red LED, log DENIED (revoked) & [to be recorded]\\\hline
+T3 & Scan unknown card & Denied, log DENIED (unregistered) & [to be recorded]\\\hline
+T4 & Gate auto-close & Gate closes after set interval & [to be recorded]\\\hline
+T5 & Backend stopped, scan card & Gate remains closed after timeout & [to be recorded]\\\hline
+T6 & Switch Wi-Fi off and on & Dashboard shows disconnected; ESP32 reconnects & [to be recorded]\\\hline
+T7 & Restart server & Cards and logs still present & [to be recorded]\\\hline
+T8 & Register duplicate UID & Rejected with error message & [to be recorded]\\\hline
+T9 & Wrong device token & Server refuses the ESP32 & [to be recorded]\\\hline
 \end{tabularx}
 \end{table}
 
-\section{Database, Serial and Resilience Tests}
-The database tests check that the \texttt{UNIQUE} constraint rejects a second registration of the same UID, that cards and logs are still present after the server is restarted, and that log entries are created with the correct status, reason and timestamp for granted, denied, manual and timeout events. The serial tests check that malformed lines are ignored, that unplugging and re-plugging the USB cable shows ``disconnected'' and then reconnects automatically, and that a late \texttt{ALLOW} received after the timeout does not open the gate.
+\section{Database, Network and Resilience Tests}
+The database tests check that the \texttt{UNIQUE} constraint rejects a second registration of the same UID, that cards and logs are still present after the server is restarted, and that log entries are created with the correct status, reason and timestamp. The network tests check that a wrong device token is refused, that malformed messages are ignored, that losing Wi-Fi shows ``disconnected'' and the ESP32 reconnects automatically, and that a late \texttt{ALLOW} received after the timeout does not open the gate.
 
 \section{Web Dashboard Screenshots}
-Screenshots of the working dashboard are shown in Figures~\ref{fig:shot1} to~\ref{fig:shot3}. Place the image files named in the boxes in the report folder; they are included automatically.
+Screenshots of the working dashboard are shown in Figures~\ref{fig:shot1} to~\ref{fig:shot3}.
 
 \shot{shot_login.png}{Administrator login page}{fig:shot1}
 \shot{shot_dashboard.png}{Dashboard with live scans, card management and gate controls}{fig:shot2}
 \shot{shot_history.png}{Access history with filters}{fig:shot3}
 
 \section{Performance Evaluation and Discussion}
-The system gives a decision for each scan through a local USB link and a local database lookup, so the response is limited mainly by the card read and the servo movement and not by any network. The time from the card tap to the start of the gate movement, the number of cards tested and the number of access attempts logged should be measured on the finished prototype and recorded here. The tests also show the intended fail-secure behaviour: when the server is stopped, the gate does not open and the Arduino signals the error. The main limitation observed is that the gate depends on the laptop being on; this and other limitations are discussed in Chapter~7.
+The system gives a decision for each scan through the local Wi-Fi network and a local database lookup, so the response depends on the card read, the Wi-Fi signal and the servo movement, and not on any internet service. The time from the card tap to the start of the gate movement, the number of cards tested and the number of access attempts logged should be measured on the finished prototype and recorded here. The tests also show the intended fail-secure behaviour: when the server is not reachable, the gate does not open and the ESP32 signals the error. The main limitation is that the gate depends on the laptop and the Wi-Fi network being available; this and other limitations are discussed in Chapter~7.
 
 \chapter{Conclusion and Future Enhancements}
 
 \section{Summary of Work and Technical Contributions}
-The report has presented the design of a low-cost RFID smart gate in which an Arduino Uno serves as a reader and actuator node, while a local Node.js backend with an SQLite database makes all access decisions. This removes the need to hardcode UIDs, lets administrators change permissions instantly through a web dashboard, keeps a persistent audit trail, and provides live monitoring without internet or extra networking hardware. The fail-secure design ensures that the gate stays closed when the backend is unavailable. Test results and measurements should be added to Table~\ref{tab:tests} after the prototype is built and tested.
+The report has presented the design of a low-cost RFID smart gate in which an ESP32 serves as a wireless reader and actuator node, while a local Node.js backend with an SQLite database makes all access decisions. This removes the need to hardcode UIDs, lets administrators change permissions instantly through a web dashboard, keeps a persistent audit trail, and provides live monitoring over the local Wi-Fi network without internet or add-on networking modules. The fail-secure design ensures that the gate stays closed when the backend is unavailable. Test results and measurements should be added to Table~\ref{tab:tests} after the prototype is built and tested.
 
 The main technical contributions are:
 \begin{itemize}[leftmargin=*,itemsep=0pt]
-\item an Arduino firmware that acts only as a reader and actuator, with a simple newline-delimited serial protocol;
+\item an ESP32 firmware that acts only as a reader and actuator, with a simple authenticated WebSocket protocol;
 \item a Node.js backend that validates every scan against a SQLite database and logs every attempt;
 \item a password-protected web dashboard with live monitoring, card management and manual gate control;
-\item a fail-secure design with response timeout, heartbeat and automatic reconnection.
+\item a fail-secure design with response timeout, heartbeat and automatic reconnection, checked by automated end-to-end tests.
 \end{itemize}
 
 \section{Observed Engineering Limitations}
 \begin{itemize}[leftmargin=*,itemsep=0pt]
-\item The gate works only while the laptop is on and connected; there is no offline fallback.
+\item The gate works only while the laptop and the Wi-Fi network are available; there is no offline fallback.
 \item UID-only authentication can be cloned on basic cards~\cite{juels2006}.
 \item The prototype has a single gate and a single administrator account; the SG90 is only a prototype actuator.
-\item The MFRC522 signal lines are wired directly at 5~V logic, which is outside the module's rating even though it worked in testing.
+\item The ESP32 link uses unencrypted \texttt{ws://}, so it is suitable only for a trusted local network.
+\item The servo takes its 5~V from an Arduino Uno used as a temporary power source.
 \end{itemize}
 
 \section{Scope for Future Enhancements}\label{sec:future}
@@ -1309,8 +1369,8 @@ The main technical contributions are:
 \item Mutual authentication using secured card sectors or newer card types, or a second factor such as a PIN.
 \item Multiple gates, user groups and roles, and time-window rules (RBAC~\cite{sandhu1996}).
 \item Camera snapshots at each scan, e-mail or SMS alerts, and exportable reports (CSV or PDF).
-\item An optional Wi-Fi or Ethernet microcontroller (for example ESP32) for standalone operation with a local cache of authorised UIDs.
-\item Database backup, HTTPS for the dashboard and a logic-level converter for the reader.
+\item A local cache of authorised UIDs on the ESP32 for operation when the server is unavailable, and an LCD to display the result.
+\item Database backup, HTTPS and WSS encryption, and a dedicated servo power supply.
 \end{itemize}
 
 
@@ -1328,55 +1388,59 @@ The main technical contributions are:
 \bibitem{sqlite} SQLite documentation. Available: \url{https://www.sqlite.org/docs.html} (verify).
 \bibitem{rfc6455} I.~Fette and A.~Melnikov, ``The WebSocket Protocol,'' RFC~6455, IETF, 2011.
 \bibitem{socketio} Socket.IO documentation. Available: \url{https://socket.io/docs/} (accessed on the date of writing; verify).
-\bibitem{serialport} SerialPort (Node.js) documentation. Available: \url{https://serialport.io/} (verify).
+\bibitem{ws} ws: a Node.js WebSocket library. Available: \url{https://github.com/websockets/ws} (verify).
+\bibitem{wslib} M.~Sattler, WebSockets library for Arduino. Available: \url{https://github.com/Links2004/arduinoWebSockets} (verify).
+\bibitem{esp32} Espressif Systems, \emph{ESP32 Series Datasheet}. Available: \url{https://www.espressif.com} (use the latest revision).
 \bibitem{mfrc522} NXP Semiconductors, \emph{MFRC522 Standard performance MIFARE and NTAG frontend, Product data sheet}. (Use the latest revision from the manufacturer's website; the model is subject to confirmation.)
 \end{thebibliography}
 
 
 \appendix
+\addtocontents{toc}{\protect\booltrue{inapx}}
 \chapter{Data Sheets of Main Components}
 The data sheets of the main components are to be attached here (printed copies or PDF pages) before the final submission:
 \begin{enumerate}
 \item NXP MFRC522 contactless reader IC data sheet \hfill [attach]
-\item Arduino Uno R3 / ATmega328P data sheet \hfill [attach]
+\item ESP32 series data sheet \hfill [attach]
 \item SG90 micro servo data sheet \hfill [attach]
 \end{enumerate}
 
 \chapter{Software Read Me and Public-Domain Software Used}
 \section{Read Me Summary}
-\textbf{Salient features.} RFID UID reading, database-driven authorisation, web dashboard, live monitoring, persistent access logs, automatic gate closing, fail-secure operation.
+\textbf{Salient features.} RFID UID reading, database-driven authorisation, authenticated Wi-Fi link, web dashboard, live monitoring, persistent access logs, automatic gate closing, fail-secure operation.
 
-\textbf{Main variables.} Arduino: \texttt{SS\_PIN}, \texttt{RST\_PIN}, \texttt{SERVO\_PIN}, \texttt{OPEN\_TIME\_MS}, \texttt{RESPONSE\_TIMEOUT}, \texttt{waiting}, \texttt{gateOpen}. Backend: \texttt{SERIAL\_PATH}, \texttt{port}, \texttt{arduinoUp}, \texttt{db}, \texttt{io}.
+\textbf{Main variables.} ESP32: \texttt{SS\_PIN}, \texttt{RST\_PIN}, \texttt{SERVO\_PIN}, \texttt{OPEN\_TIME\_MS}, \texttt{RESPONSE\_TIMEOUT\_MS}, \texttt{wsAuthed}, \texttt{waiting}, \texttt{gateOpen}. Backend: \texttt{DEVICE\_TOKEN}, \texttt{dev}, \texttt{gateState}, \texttt{db}, \texttt{io}.
 
 \textbf{Procedure to compile and run.}
 \begin{enumerate}
-\item Install the \texttt{MFRC522} library in the Arduino IDE; open \texttt{firmware/gate.ino}, select \emph{Arduino Uno} and the port, and upload.
+\item Install the libraries, copy \texttt{config.example.h} to \texttt{config.h}, fill it in, and upload \texttt{esp32\_gate.ino} with the board set to \emph{ESP32 Dev Module}.
 \item In the project folder run \texttt{npm install}.
-\item Set \texttt{SERIAL\_PATH} (for example \texttt{/dev/ttyACM0} or \texttt{COM3}) and the administrator password hash in \texttt{.env}.
-\item Run \texttt{node server/index.js} and open \texttt{http://localhost:3000} in a browser.
+\item Set \texttt{DEVICE\_TOKEN} and the administrator password hash in \texttt{.env}.
+\item Run \texttt{npm start} and open \texttt{http://localhost:3000} in a browser.
 \end{enumerate}
 
-\textbf{Hardware requirements.} Arduino Uno kit with components as in Table~\ref{tab:hwlist}, laptop with a USB port.\\
-\textbf{Software requirements.} Arduino IDE, Node.js (current LTS), a modern web browser, any operating system supported by these.
+\textbf{Hardware requirements.} Components as in Table~\ref{tab:hwlist}.\\
+\textbf{Software requirements.} Arduino IDE with ESP32 support, Node.js 20.12 or newer, a modern web browser.
 
 \section{Public-Domain Software Used}
 \begin{table}[h]
 \centering
 \caption{Public-domain software, source websites and modules (verify versions and licences before submission)}\label{tab:pd}
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright}p{3.2cm}>{\raggedright}X>{\raggedright\arraybackslash}p{3cm}}
-\toprule
-\textbf{Software} & \textbf{Source website} & \textbf{Module used}\\
-\midrule
-Arduino IDE / Servo, SPI libraries & https://www.arduino.cc & Firmware\\
-MFRC522 library & https://github.com/miguelbalboa/rfid & RFID reading\\
-Node.js & https://nodejs.org & Backend runtime\\
-Express.js & https://expressjs.com & REST API\\
-SerialPort & https://serialport.io & Serial link\\
-better-sqlite3 & https://github.com/WiseLibs/better-sqlite3 & Database driver\\
-SQLite & https://www.sqlite.org & Database\\
-Socket.IO & https://socket.io & Live events\\
-\bottomrule
+\begin{tabularx}{\textwidth}{|>{\raggedright}p{3.2cm}|>{\raggedright}X|>{\raggedright\arraybackslash}p{3cm}|}
+\hline\rowcolor{tablehead}
+\textbf{Software} & \textbf{Source website} & \textbf{Module used}\\\hline
+Arduino IDE, SPI library & https://www.arduino.cc & Firmware\\\hline
+Arduino-ESP32 core & https://github.com/espressif/arduino-esp32 & Board support, Wi-Fi\\\hline
+ESP32Servo & https://github.com/madhephaestus/ESP32Servo & Servo control\\\hline
+WebSockets & https://github.com/Links2004/arduinoWebSockets & Device client\\\hline
+MFRC522 library & https://github.com/miguelbalboa/rfid & RFID reading\\\hline
+Node.js & https://nodejs.org & Backend runtime\\\hline
+Express.js & https://expressjs.com & REST API\\\hline
+ws & https://github.com/websockets/ws & Device server\\\hline
+better-sqlite3 & https://github.com/WiseLibs/better-sqlite3 & Database driver\\\hline
+SQLite & https://www.sqlite.org & Database\\\hline
+Socket.IO & https://socket.io & Live events\\\hline
 \end{tabularx}
 \end{table}
 
