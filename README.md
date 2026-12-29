@@ -1,4 +1,4 @@
-# IoT-Based Smart Access Control System with Real-Time Monitoring
+# Smart Access Control System with Real-Time Monitoring
 
 An RFID smart gate. An **ESP32** reads a card with an **MFRC522 (RC522)** reader and sends the card's
 UID over **Wi-Fi** to a **Node.js** server running on your laptop. The server checks the UID in a

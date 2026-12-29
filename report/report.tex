@@ -17,6 +17,7 @@
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{caption}
+\usepackage{float}
 \usepackage{listings}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric,arrows.meta,positioning,fit,calc,shapes.misc}
@@ -37,6 +38,8 @@
     \AtPageLowerLeft{\pageframe{24bp}{3bp}\pageframe{30bp}{3bp}}%
   \fi}
 \setstretch{1.25}\emergencystretch=3em
+% never split a word across two lines; the whole word moves to the next line
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=2000
 \setlength{\parskip}{0.5em}
 \setlength{\parindent}{0pt}
 \captionsetup{font={normalsize,bf},labelsep=space}
@@ -46,7 +49,7 @@
 \AtBeginEnvironment{tabularx}{\setstretch{1.1}}
 % ---- headings ----
 \titleformat{\chapter}[display]{\setstretch{1.0}\centering\fontsize{16}{20}\selectfont\bfseries}{\MakeUppercase{\chaptertitlename}\ \thechapter}{0pt}{\fontsize{14}{18}\selectfont\MakeUppercase{#1}}
-\titleformat{name=\chapter,numberless}[display]{\centering\fontsize{16}{20}\bfseries}{}{0pt}{\MakeUppercase{#1}}
+\titleformat{name=\chapter,numberless}[block]{\centering\fontsize{16}{20}\selectfont\bfseries}{}{0pt}{\MakeUppercase{#1}}
 \titlespacing*{\chapter}{0pt}{0pt}{14pt}
 \titleformat{\section}{\fontsize{14}{17}\bfseries}{\thesection}{0.5em}{#1}
 \titleformat{\subsection}{\fontsize{12}{15}\bfseries}{\thesubsection}{0.5em}{#1}
@@ -71,7 +74,7 @@
 \makeatother
 
 % ---- underlined heading used on the front pages ----
-\newcommand{\underhead}[1]{\begin{center}\fontsize{16}{20}\selectfont\bfseries\underline{\MakeUppercase{#1}}\end{center}}
+\newcommand{\underhead}[1]{\begin{center}\fontsize{16}{20}\selectfont\bfseries\MakeUppercase{#1}\end{center}}
 \newcommand{\tocmark}[1]{\phantomsection\addcontentsline{toc}{chapter}{#1}}
 \newcommand{\fronthead}[1]{\clearpage\tocmark{#1}\underhead{#1}}
 
@@ -119,7 +122,7 @@
 % ---------- listings ----------
 \definecolor{codegray}{gray}{0.95}
 \lstdefinestyle{code}{
-  basicstyle=\ttfamily\footnotesize,
+  basicstyle={\ttfamily\footnotesize\exhyphenpenalty=50\relax},
   backgroundcolor=\color{codegray},
   keywordstyle=\color{blue!60!black}\bfseries,
   commentstyle=\color{green!40!black}\itshape,
@@ -146,8 +149,8 @@
 % logo helper: uses the image if the file exists, otherwise a placeholder box
 \newcommand{\logo}[3]{\IfFileExists{#1}{\includegraphics[height=#2]{#1}}{\fbox{\parbox[c][#2][c]{#2}{\centering\scriptsize [#3\\placeholder]}}}}
 \newcommand{\shot}[3]{\begin{figure}[h]\centering\IfFileExists{#1}{\includegraphics[width=0.95\textwidth]{#1}}{\fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering\small [Insert screenshot: \detokenize{#1}]}}}\caption{#2}\label{#3}\end{figure}}
-\newcommand{\proj}{IoT-Based Smart Access Control System with Real-Time Monitoring}
-\newcommand{\projcaps}{IoT-BASED SMART ACCESS CONTROL SYSTEM WITH REAL-TIME MONITORING}
+\newcommand{\proj}{Smart Access Control System with Real-Time Monitoring}
+\newcommand{\projcaps}{SMART ACCESS CONTROL SYSTEM WITH REAL-TIME MONITORING}
 
 \frenchspacing % no extra space after full stops (e.g. "Dr. T.")
 \begin{document}
@@ -161,30 +164,35 @@
 \centering
 \setstretch{1.15}
 \setlength{\parskip}{0pt}
+\vspace*{0.8cm}
 {\fontsize{16}{20}\selectfont\bfseries VISVESVARAYA TECHNOLOGICAL UNIVERSITY\par}
 {\bfseries JNANA SANGAMA, BELAGAVI -- 590018\par}
-\vspace{0.35cm}
+\vfill
 \logo{logo_vtu.png}{2.6cm}{VTU logo}\par
-\vspace{0.35cm}
+\vfill
 {\fontsize{14}{18}\selectfont\bfseries PROJECT REPORT ON\par}
-\vspace{0.45cm}
+\vfill
 {\fontsize{14}{18}\selectfont\bfseries ``\projcaps''\par}
-\vspace{0.55cm}
+\vfill
 {Submitted in partial fulfillment of the requirements for the award of the degree of\par}
-\vspace{0.25cm}
+\vfill
 {\fontsize{16}{20}\selectfont\bfseries BACHELOR OF COMPUTER APPLICATIONS\par}
-\vspace{0.3cm}
-{\bfseries Submitted by\par}
-\vspace{0.15cm}
+\vfill
+{Submitted by\par}
+\vspace{-0.15cm}
 {\fontsize{14}{18}\selectfont\bfseries AISHWARYA J\par}
 {\bfseries 1RR24BC001\par}
-\vspace{0.4cm}
-{\bfseries Under the Guidance of\par}
-\vspace{0.15cm}
-{\bfseries\setstretch{1.3} Dr. T. Subbuaraj\\HOD\\Department of Bachelor of Computer Applications\\RRCE\par}
-\vspace{0.4cm}
+\vfill
+{Under the Guidance of\par}
+\vspace{-0.15cm}
+{\setstretch{1.3} {\bfseries Mr. NAGARATHINAM}\par}
+\vspace{-0.05cm}
+{Assistant Professor\par}
+\vspace{-0.05cm}
+{Department of BCA, RRCE\par}
+\vfill
 \logo{logo_college.png}{2.6cm}{College logo}\par
-\vspace{0.35cm}
+\vfill
 {\fontsize{14}{18}\selectfont\bfseries RAJARAJESWARI COLLEGE OF ENGINEERING\par}
 \vspace{0.1cm}
 {(An Autonomous Institution under Visvesvaraya Technological University, Belagavi)\par}
@@ -192,6 +200,7 @@
 {\bfseries \#14, Ramohalli Cross, Kumbalagodu, Mysore Road, Bengaluru -- 560074\par}
 \vspace{0.1cm}
 {\bfseries Academic Year: 2026--2027\par}
+\vspace*{0.5cm}
 \end{titlepage}
 
 \pagenumbering{roman}
@@ -211,32 +220,63 @@
 \vspace{-1cm}\underhead{Certificate}\vspace{-0.2cm}
 {
 This is to certify that the project report entitled \textbf{``\projcaps''} submitted by \textbf{AISHWARYA J} (USN: \textbf{1RR24BC001}), a student of 5th Semester Bachelor of Computer Applications (BCA), to the Visvesvaraya Technological University, Belagavi, in partial fulfilment of the award of the degree of \textbf{Bachelor of Computer Applications}, is a bonafide record of project work carried out under my supervision during the academic year 2026--2027. The contents of this report, in full or in part, have not been submitted to any other institution or university for the award of any degree.\par}
+\vspace{1.7cm}
 
-\vspace{0.7cm}
-{\setstretch{1.1}\setlength{\parskip}{0pt}%
-\noindent\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.48\textwidth}@{\hspace{0.04\textwidth}}>{\raggedright\arraybackslash}p{0.48\textwidth}@{}}
-\textbf{Signature of the Project Coordinator} & \textbf{Signature of the Guide}\\[0.45cm]
-Name: \dotfill & Dr. T. Subbuaraj\\
-Department of Computer Applications & HOD\\
-RRCE, Bengaluru & Department of Computer Applications\\
- & RRCE, Bengaluru\\[0.45cm]
-\textbf{Signature of the HOD (with seal)} & \textbf{Signature of the Principal}\\[0.45cm]
-Dr. T. Subbuaraj & Dr. R. Balakrishna\\
-HOD & Principal\\
-RRCE, Bengaluru & RRCE, Bengaluru\\
-\end{tabular}\par}
-\vspace{0.1cm}
-\begin{center}\bfseries EXTERNAL VIVA-VOCE\end{center}
-\textbf{Name and Signature of the Examiners with date}
+{\setstretch{1.15}
+\setlength{\parskip}{0pt}
 
-\smallskip
-1.\ \makebox[6.5cm]{\dotfill}\hspace{1.2cm}\makebox[4.8cm]{\dotfill}
+% Guide and HOD signatures
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+    \raggedright
+    \textbf{Signature of the Guide}\\
+    Mr. NAGARATHINAM\\
+    Assistant Professor\\
+    Department of Computer Applications\\
+    RRCE, Bengaluru
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+    \raggedleft
+    \textbf{Signature of the HOD}\\
+    Dr. T. Subbuaraj\\
+    Associate Professor \& HOD\\
+    Department of Computer Applications\\
+    RRCE, Bengaluru
+\end{minipage}
 
-2.\ \makebox[6.5cm]{\dotfill}\hspace{1.2cm}\makebox[4.8cm]{\dotfill}
+% Principal signature
+\vspace{1.5cm}
 
+\begin{center}
+    \textbf{Signature of the Principal}\\
+    Dr. R. Balakrishna\\
+    RRCE, Bengaluru
+\end{center}
+
+% External Viva-Voce
+\vspace{0.5cm}
+
+\begin{center}
+    \textbf{EXTERNAL VIVA-VOCE}
+\end{center}
+
+\noindent
+\begin{tabular}{@{}p{0.55\textwidth}
+    @{\hfill}p{0.30\textwidth}@{}}
+
+    \textbf{Name of the Examiners} &
+    \textbf{Signature with Date}\\[0.4cm]
+
+    1.\ \dotfill & \dotfill\\[0.4cm]
+
+    2.\ \dotfill & \dotfill
+
+\end{tabular}
+}
 % ---------- Declaration ----------
 \fronthead{Declaration}
-I declare that this project report titled \textbf{``\projcaps''}, submitted in partial fulfillment of the degree of Bachelor of Computer Applications, is a record of original work carried out by me under the supervision of \textbf{Dr. T. Subbuaraj}, Department of Computer Applications, Rajarajeswari College of Engineering, Bengaluru, and has not formed the basis for the award of any other degree in this or any other institution or university. In keeping with the ethical practice in reporting scientific information, due acknowledgements have been made wherever the findings of others have been cited.
+I declare that this project report titled \textbf{``\projcaps''}, submitted in partial fulfillment of the degree of Bachelor of Computer Applications, is a record of original work carried out by me under the supervision of \textbf{Mr. NAGARATHINAM}, Department of Computer Applications, Rajarajeswari College of Engineering, Bengaluru, and has not formed the basis for the award of any other degree in this or any other institution or university. In keeping with the ethical practice in reporting scientific information, due acknowledgements have been made wherever the findings of others have been cited.
 
 \vspace{1cm}
 
@@ -258,12 +298,16 @@ I express my respectful gratitude to our Chairman, \textbf{Dr. A.C. Shanmugam}, 
 
 I sincerely thank our Principal, \textbf{Dr. R. Balakrishna}, for his constant encouragement and support for student projects.
 
-I am grateful to \textbf{Dr. T. Subbuaraj}, Head of the Department and my project guide, for his valuable suggestions, for providing the laboratory facilities needed for this work, and for his guidance, patience and timely feedback at every stage of this project.
+I am grateful to \textbf{Dr. T. Subburaj}, Associate Professor and Head of the Department, for his valuable suggestions and for providing the laboratory facilities needed for this work. 
 
-I thank the project coordinator, the teaching and non-teaching staff of the department, and the maintainers of the Arduino IDE, the Arduino-ESP32 core, the MFRC522, ESP32Servo and WebSockets libraries, Node.js, Express.js, the ws library, better-sqlite3, SQLite and Socket.IO, whose public software was used in this project. Finally, I thank my parents, friends and classmates for their constant support and motivation.\par}
+I express my deep gratitude to my project guide, \textbf{Mr. Nagarathinam}, Department of Computer Applications, for his guidance, patience and timely feedback at every stage of this project.
 
-\vspace{0.5cm}
-\begin{flushright}\setstretch{1.1}\textbf{AISHWARYA J}\\\textbf{(1RR24BC001)}\end{flushright}
+I thank the project coordinator, the teaching and non-teaching staff of the department, and the maintainers of the Arduino IDE, the ESP32 core, the MFRC522, ESP32Servo and WebSockets libraries, Node.js, Express.js, the ws library, better-sqlite3, SQLite and Socket.IO, whose public software was used in this project. 
+
+Finally, I thank my parents, friends and Mr. Ganesh for their constant support and motivation.\par}
+
+% \vspace{0.5cm}
+% \begin{flushright}\setstretch{1.1}\textbf{AISHWARYA J}\\\textbf{(1RR24BC001)}\end{flushright}
 
 % ---------- Abstract ----------
 \fronthead{Abstract}
@@ -438,7 +482,7 @@ A wired serial link is the simplest way to connect a microcontroller to a comput
 \section{Comparative Summary of Surveyed Studies}
 Table~\ref{tab:lit} summarises the sources that underpin the design. The ``Limitations'' column states each source's limitation \emph{with respect to the scope of this project}; it is not a criticism of the source's own aims.
 
-{\footnotesize\setlength{\tabcolsep}{3pt}\setstretch{1.0}
+{\scriptsize\setlength{\tabcolsep}{3pt}\setstretch{1.0}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|}
 \caption{Comparative literature review}\label{tab:lit}\\
 \hline\rowcolor{tablehead}
@@ -449,14 +493,14 @@ Table~\ref{tab:lit} summarises the sources that underpin the design. The ``Limit
 \endhead
 \endfoot
 Want, R. (2006)~\cite{want2006} & An Introduction to RFID Technology. \emph{IEEE Pervasive Computing}, 5(1) & Passive and active RFID tags and readers & Tutorial overview of components, frequencies and applications & Explains how readers power and read passive tags; compares frequency bands and use cases & General overview; no access-control software architecture or implementation\\\hline
-Weinstein, R. (2005)~\cite{weinstein2005} & RFID: A Technical Overview and Its Application to the Enterprise. \emph{IT Professional}, 7(3) & RFID readers, middleware, enterprise systems & Describes the reader--middleware--application architecture & Reader captures IDs; business logic lives in back-end systems & Enterprise/supply-chain oriented; not a low-cost embedded prototype\\\hline
+Weinstein, R. (2005)~\cite{weinstein2005} & RFID: A Technical Overview and Its Application to the Enterprise. \emph{IT Professional}, 7(3) & RFID readers, middleware, enterprise systems & Describes the reader, middleware and application architecture & Reader captures IDs; business logic lives in back-end systems & Enterprise and supply-chain oriented; not a low-cost embedded prototype\\\hline
 Juels, A. (2006)~\cite{juels2006} & RFID Security and Privacy: A Research Survey. \emph{IEEE J. Sel. Areas Commun.}, 24(2) & RFID security mechanisms & Literature survey of threats and countermeasures & Identifies cloning, eavesdropping, tracking and relay as key RFID threats & Survey only; no implementation. UID-only authentication in this project inherits the cloning risk\\\hline
-Sandhu, R. \emph{et al.} (1996)~\cite{sandhu1996} & Role-Based Access Control Models. \emph{IEEE Computer}, 29(2) & Access control models & Formal presentation of RBAC models & Centralised, policy-driven permission management is more manageable than per-resource permissions & Theoretical model; no hardware or RFID. This project implements only a simple per-card authorised/revoked flag\\\hline
+Sandhu, R. \emph{et al.} (1996)~\cite{sandhu1996} & Role-Based Access Control Models. \emph{IEEE Computer}, 29(2) & Access control models & Formal presentation of RBAC models & Centralised, policy-driven permission management is more manageable than per-resource permissions & Theoretical model; no hardware or RFID. This project implements only a simple per-card authorised or revoked flag\\\hline
 Gubbi, J. \emph{et al.} (2013)~\cite{gubbi2013} & Internet of Things (IoT): A Vision, Architectural Elements, and Future Directions. \emph{Future Gener. Comput. Syst.}, 29(7) & IoT, RFID, sensors, cloud & Vision paper and layered architecture proposal & Positions RFID as an enabling identification technology within IoT architectures & Cloud-centred vision; this project deliberately avoids cloud dependence\\\hline
 Atzori, L. \emph{et al.} (2010)~\cite{atzori2010} & The Internet of Things: A Survey. \emph{Computer Networks}, 54(15) & IoT, RFID, WSN & Survey of enabling technologies and applications & Identifies RFID and embedded devices as core IoT building blocks and security/privacy as open issues & Broad survey; no specific gate-access design\\\hline
 Banzi, M. \& Shiloh, M. (2014)~\cite{banzi2014} & \emph{Getting Started with Arduino}, 3rd ed. Maker Media & Arduino platform & Practical introduction to physical computing & Shows how low-cost microcontrollers can read sensors and drive actuators & Introductory book; limited memory of the platform is not addressed for large data sets\\\hline
 Finkenzeller, K. (2010)~\cite{finkenzeller2010} & \emph{RFID Handbook}, 3rd ed. Wiley & 13.56~MHz contactless cards, NFC & Technical reference on principles and protocols & Details inductive coupling, anti-collision, UID and card standards & Reference text; does not cover web-based management\\\hline
-\textbf{[Requires verification]} & Published Arduino/MFRC522 RFID door-lock papers (to be selected by the student from IEEE Xplore, Springer, Google Scholar etc.) & Arduino, MFRC522, servo/solenoid & --- & --- & Author names, titles, years and DOIs deliberately \textbf{not} listed here because they could not be verified\\\hline
+\textbf{[Requires verification]} & Published Arduino and MFRC522 RFID door-lock papers (to be selected by the student from IEEE Xplore, Springer, Google Scholar etc.) & Arduino, MFRC522, servo or solenoid & --- & --- & Author names, titles, years and DOIs deliberately \textbf{not} listed here because they could not be verified\\\hline
 \end{longtable}
 }
 
@@ -549,7 +593,7 @@ Buzzer (active) & 1 & Audible feedback\\\hline
 Capacitor 470~$\mu$F & 1 & Servo supply decoupling\\\hline
 5~V supply for the servo & 1 & Servo power (an Arduino Uno 5~V pin in the prototype)\\\hline
 Breadboard & 1 & Prototype wiring\\\hline
-Jumper wires & 30 (approx.) & Connections\\\hline
+Jumper wires & 30 & Connections\\\hline
 USB data cable & 1 & Power and programming of the ESP32\\\hline
 Laptop or desktop computer & 1 & Runs backend, database and dashboard\\\hline
 Wi-Fi router or hotspot (2.4~GHz) & 1 & Local network between ESP32 and laptop\\\hline
@@ -617,7 +661,7 @@ Git & Version control\\\hline
 \end{itemize}
 
 \section{Hardware and Software Specifications}
-Table~\ref{tab:spec} lists the main ratings of the key hardware components. The values are typical figures and should be checked against the data sheets attached in Appendix A.
+Table~\ref{tab:spec} lists the main ratings of the key hardware components. The values are typical figures and should be checked against the manufacturers' data sheets.
 
 \begin{table}[h]
 \centering
@@ -1397,14 +1441,6 @@ The main technical contributions are:
 
 \appendix
 \addtocontents{toc}{\protect\booltrue{inapx}}
-\chapter{Data Sheets of Main Components}
-The data sheets of the main components are to be attached here (printed copies or PDF pages) before the final submission:
-\begin{enumerate}
-\item NXP MFRC522 contactless reader IC data sheet \hfill [attach]
-\item ESP32 series data sheet \hfill [attach]
-\item SG90 micro servo data sheet \hfill [attach]
-\end{enumerate}
-
 \chapter{Software Read Me and Public-Domain Software Used}
 \section{Read Me Summary}
 \textbf{Salient features.} RFID UID reading, database-driven authorisation, authenticated Wi-Fi link, web dashboard, live monitoring, persistent access logs, automatic gate closing, fail-secure operation.
@@ -1423,24 +1459,24 @@ The data sheets of the main components are to be attached here (printed copies o
 \textbf{Software requirements.} Arduino IDE with ESP32 support, Node.js 20.12 or newer, a modern web browser.
 
 \section{Public-Domain Software Used}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Public-domain software, source websites and modules (verify versions and licences before submission)}\label{tab:pd}
 \small
 \begin{tabularx}{\textwidth}{|>{\raggedright}p{3.2cm}|>{\raggedright}X|>{\raggedright\arraybackslash}p{3cm}|}
 \hline\rowcolor{tablehead}
 \textbf{Software} & \textbf{Source website} & \textbf{Module used}\\\hline
-Arduino IDE, SPI library & https://www.arduino.cc & Firmware\\\hline
-Arduino-ESP32 core & https://github.com/espressif/arduino-esp32 & Board support, Wi-Fi\\\hline
-ESP32Servo & https://github.com/madhephaestus/ESP32Servo & Servo control\\\hline
-WebSockets & https://github.com/Links2004/arduinoWebSockets & Device client\\\hline
-MFRC522 library & https://github.com/miguelbalboa/rfid & RFID reading\\\hline
-Node.js & https://nodejs.org & Backend runtime\\\hline
-Express.js & https://expressjs.com & REST API\\\hline
-ws & https://github.com/websockets/ws & Device server\\\hline
-better-sqlite3 & https://github.com/WiseLibs/better-sqlite3 & Database driver\\\hline
-SQLite & https://www.sqlite.org & Database\\\hline
-Socket.IO & https://socket.io & Live events\\\hline
+Arduino IDE, SPI library & \url{https://www.arduino.cc} & Firmware\\\hline
+Arduino-ESP32 core & \url{https://github.com/espressif/arduino-esp32} & Board support, Wi-Fi\\\hline
+ESP32Servo & \url{https://github.com/madhephaestus/ESP32Servo} & Servo control\\\hline
+WebSockets & \url{https://github.com/Links2004/arduinoWebSockets} & Device client\\\hline
+MFRC522 library & \url{https://github.com/miguelbalboa/rfid} & RFID reading\\\hline
+Node.js & \url{https://nodejs.org} & Backend runtime\\\hline
+Express.js & \url{https://expressjs.com} & REST API\\\hline
+ws & \url{https://github.com/websockets/ws} & Device server\\\hline
+better-sqlite3 & \url{https://github.com/WiseLibs/better-sqlite3} & Database driver\\\hline
+SQLite & \url{https://www.sqlite.org} & Database\\\hline
+Socket.IO & \url{https://socket.io} & Live events\\\hline
 \end{tabularx}
 \end{table}
 

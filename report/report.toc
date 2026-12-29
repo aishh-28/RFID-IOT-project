@@ -26,18 +26,18 @@
 \contentsline {subsection}{\numberline {2.1.7}Real-Time Event Monitoring}{8}{subsection.2.1.7}%
 \contentsline {subsection}{\numberline {2.1.8}Network Communication Between Devices and Servers}{8}{subsection.2.1.8}%
 \contentsline {section}{\numberline {2.2}Comparative Summary of Surveyed Studies}{8}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Key Findings and Research Gaps}{10}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Key Findings from the Literature}{10}{subsection.2.3.1}%
+\contentsline {section}{\numberline {2.3}Key Findings and Research Gaps}{9}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Key Findings from the Literature}{9}{subsection.2.3.1}%
 \contentsline {subsection}{\numberline {2.3.2}Research Gap}{10}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}How the Proposed System Addresses These Limitations}{11}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.3}How the Proposed System Addresses These Limitations}{10}{subsection.2.3.3}%
 \contentsline {section}{\numberline {2.4}Existing Systems vs. Proposed Architecture}{11}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Scope and Limits of the Claim}{11}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.1}Scope and Limits of the Claim}{12}{subsection.2.4.1}%
 \contentsline {section}{\numberline {2.5}Feasibility Study and Bill of Materials}{12}{section.2.5}%
 \contentsline {subsection}{\numberline {2.5.1}Technical Feasibility}{12}{subsection.2.5.1}%
-\contentsline {subsection}{\numberline {2.5.2}Economic Feasibility}{13}{subsection.2.5.2}%
-\contentsline {subsection}{\numberline {2.5.3}Operational Feasibility}{13}{subsection.2.5.3}%
+\contentsline {subsection}{\numberline {2.5.2}Economic Feasibility}{12}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Operational Feasibility}{12}{subsection.2.5.3}%
 \contentsline {subsection}{\numberline {2.5.4}Bill of Materials}{13}{subsection.2.5.4}%
-\contentsline {section}{\numberline {2.6}Selected Hardware and Software Stack}{14}{section.2.6}%
+\contentsline {section}{\numberline {2.6}Selected Hardware and Software Stack}{13}{section.2.6}%
 \contentsline {chapter}{\numberline {3}System Requirements and Analysis}{15}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Functional Requirements}{15}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Non-Functional Requirements}{15}{section.3.2}%
@@ -74,15 +74,15 @@
 \contentsline {section}{\numberline {4.8}Software Modules}{28}{section.4.8}%
 \contentsline {subsection}{\numberline {4.8.1}Module 1: Administrator Authentication Module}{28}{subsection.4.8.1}%
 \contentsline {subsection}{\numberline {4.8.2}Module 2: RFID Card Detection Module}{29}{subsection.4.8.2}%
-\contentsline {subsection}{\numberline {4.8.3}Module 3: WebSocket Communication Module}{29}{subsection.4.8.3}%
+\contentsline {subsection}{\numberline {4.8.3}Module 3: WebSocket Communication Module}{30}{subsection.4.8.3}%
 \contentsline {subsection}{\numberline {4.8.4}Module 4: RFID Card Registration Module}{30}{subsection.4.8.4}%
 \contentsline {subsection}{\numberline {4.8.5}Module 5: Access Permission Management Module}{30}{subsection.4.8.5}%
 \contentsline {subsection}{\numberline {4.8.6}Module 6: Access Validation Module}{30}{subsection.4.8.6}%
-\contentsline {subsection}{\numberline {4.8.7}Module 7: Automated Gate Control Module}{30}{subsection.4.8.7}%
+\contentsline {subsection}{\numberline {4.8.7}Module 7: Automated Gate Control Module}{31}{subsection.4.8.7}%
 \contentsline {subsection}{\numberline {4.8.8}Module 8: Database Management Module}{31}{subsection.4.8.8}%
 \contentsline {subsection}{\numberline {4.8.9}Module 9: Access Logging and Monitoring Module}{31}{subsection.4.8.9}%
 \contentsline {subsection}{\numberline {4.8.10}Module 10: Web Dashboard Module}{31}{subsection.4.8.10}%
-\contentsline {subsection}{\numberline {4.8.11}Module 11: Real-Time Notification Module}{31}{subsection.4.8.11}%
+\contentsline {subsection}{\numberline {4.8.11}Module 11: Real-Time Notification Module}{32}{subsection.4.8.11}%
 \contentsline {subsection}{\numberline {4.8.12}Module 12: Error Handling and Device Monitoring Module}{32}{subsection.4.8.12}%
 \contentsline {chapter}{\numberline {5}Implementation}{33}{chapter.5}%
 \contentsline {section}{\numberline {5.1}Embedded ESP32 Firmware (\texttt {esp32\_gate.ino})}{33}{section.5.1}%
@@ -103,7 +103,6 @@
 \contentsline {section}{\numberline {7.3}Scope for Future Enhancements}{44}{section.7.3}%
 \contentsline {chapter}{References}{45}{section*.39}%
 \booltrue {inapx}
-\contentsline {chapter}{\numberline {A}Data Sheets of Main Components}{47}{chapter.A}%
-\contentsline {chapter}{\numberline {B}Software Read Me and Public-Domain Software Used}{48}{chapter.B}%
-\contentsline {section}{\numberline {B.1}Read Me Summary}{48}{section.B.1}%
-\contentsline {section}{\numberline {B.2}Public-Domain Software Used}{48}{section.B.2}%
+\contentsline {chapter}{\numberline {A}Software Read Me and Public-Domain Software Used}{47}{chapter.A}%
+\contentsline {section}{\numberline {A.1}Read Me Summary}{47}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Public-Domain Software Used}{48}{section.A.2}%

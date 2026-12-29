@@ -1,7 +1,7 @@
 {
   "name": "rfid-smart-gate",
   "version": "1.0.0",
-  "description": "IoT-Based Smart Access Control System with Real-Time Monitoring (ESP32 + MFRC522 + Node.js + SQLite, over Wi-Fi)",
+  "description": "Smart Access Control System with Real-Time Monitoring (ESP32 + MFRC522 + Node.js + SQLite, over Wi-Fi)",
   "main": "server/index.js",
   "private": true,
   "scripts": {

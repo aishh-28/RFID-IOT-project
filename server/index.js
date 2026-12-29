@@ -1,4 +1,4 @@
-// IoT-Based Smart Access Control System - backend
+// Smart Access Control System - backend
 // The ESP32 connects to this server over Wi-Fi (WebSocket, path /device).
 // The admin dashboard uses REST (/api/...) and Socket.IO for live updates.
 const path = require('path');

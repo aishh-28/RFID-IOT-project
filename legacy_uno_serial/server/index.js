@@ -1,4 +1,4 @@
-// IoT-Based Smart Access Control System - backend
+// Smart Access Control System - backend
 // Owns the serial port (Arduino), the SQLite database and the web dashboard.
 const path = require('path');
 

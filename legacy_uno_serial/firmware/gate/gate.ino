@@ -1,5 +1,5 @@
 /*
- * IoT-Based Smart Access Control System with Real-Time Monitoring
+ * Smart Access Control System with Real-Time Monitoring
  * Arduino Uno firmware  (reader + actuator node)
  *
  * The Arduino does NOT store any authorised UIDs. It only:

@@ -1,5 +1,5 @@
 /*
- * IoT-Based Smart Access Control System - ESP32 gate firmware
+ * Smart Access Control System - ESP32 gate firmware
  *
  * The ESP32 reads a card UID with the MFRC522, sends it to the backend over a
  * Wi-Fi WebSocket, and opens the servo gate only when the backend says ALLOW.
