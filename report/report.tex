@@ -2,7 +2,7 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{mathptmx}\usepackage{courier}\usepackage{etoolbox}\usepackage[explicit]{titlesec}
+\usepackage{mathptmx}\renewcommand{\ttdefault}{ptm}\usepackage{float}\usepackage{etoolbox}\usepackage[explicit]{titlesec}
 \usepackage[a4paper,left=1.5in,right=1in,top=1in,bottom=1in,headheight=17pt,headsep=20pt,footskip=36pt]{geometry}
 \usepackage{setspace}
 \usepackage{fancyhdr}
@@ -48,12 +48,13 @@
 \AtBeginEnvironment{tabular}{\setstretch{1.1}}
 \AtBeginEnvironment{tabularx}{\setstretch{1.1}}
 % ---- headings ----
-\titleformat{\chapter}[display]{\setstretch{1.0}\centering\fontsize{16}{20}\selectfont\bfseries}{\MakeUppercase{\chaptertitlename}\ \thechapter}{0pt}{\fontsize{14}{18}\selectfont\MakeUppercase{#1}}
-\titleformat{name=\chapter,numberless}[block]{\centering\fontsize{16}{20}\selectfont\bfseries}{}{0pt}{\MakeUppercase{#1}}
-\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+\titleformat{\chapter}[display]{\setstretch{1.0}\centering\fontsize{14}{18}\selectfont\bfseries}{\MakeUppercase{\chaptertitlename}\ \thechapter}{0pt}{\fontsize{14}{18}\selectfont\MakeUppercase{#1}}
+\titleformat{name=\chapter,numberless}[block]{\centering\fontsize{14}{18}\selectfont\bfseries}{}{0pt}{\MakeUppercase{#1}}
+\titleclass{\chapter}{straight} % no new page for each chapter
+\titlespacing*{\chapter}{0pt}{24pt}{14pt}
 \titleformat{\section}{\fontsize{14}{17}\bfseries}{\thesection}{0.5em}{#1}
-\titleformat{\subsection}{\fontsize{12}{15}\bfseries}{\thesubsection}{0.5em}{#1}
-\titleformat{\subsubsection}{\fontsize{12}{15}\bfseries}{\thesubsubsection}{0.5em}{#1}
+\titleformat{\subsection}{\fontsize{14}{17}\bfseries}{\thesubsection}{0.5em}{#1}
+\titleformat{\subsubsection}{\fontsize{14}{17}\bfseries}{\thesubsubsection}{0.5em}{#1}
 
 % ---- header and footer ----
 \definecolor{maroon}{HTML}{8B0000}
@@ -63,8 +64,8 @@
   \renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0pt}}
 % chapters onwards: title on top, year / department / page number below
 \fancypagestyle{body}{\fancyhf{}%
-  \fancyhead[C]{\small\bfseries\proj}%
-  \fancyfoot[L]{\small 2026-27}\fancyfoot[C]{\small Dept of BCA}\fancyfoot[R]{\thepage}%
+  \fancyhead[C]{\normalsize\bfseries\proj}%
+  \fancyfoot[L]{2026-27}\fancyfoot[C]{Dept of BCA}\fancyfoot[R]{\thepage}%
   \renewcommand{\headrulewidth}{2.5pt}\renewcommand{\footrulewidth}{2.5pt}%
   \renewcommand{\headrule}{{\color{maroon}\hrule width\headwidth height\headrulewidth}}%
   \renewcommand{\footrule}{{\color{maroon}\hrule width\headwidth height\footrulewidth}\vskip 5pt}}
@@ -74,7 +75,7 @@
 \makeatother
 
 % ---- underlined heading used on the front pages ----
-\newcommand{\underhead}[1]{\begin{center}\fontsize{16}{20}\selectfont\bfseries\MakeUppercase{#1}\end{center}}
+\newcommand{\underhead}[1]{\begin{center}\fontsize{14}{18}\selectfont\bfseries\MakeUppercase{#1}\end{center}}
 \newcommand{\tocmark}[1]{\phantomsection\addcontentsline{toc}{chapter}{#1}}
 \newcommand{\fronthead}[1]{\clearpage\tocmark{#1}\underhead{#1}}
 
@@ -111,7 +112,7 @@
 % #1 = first column width, #2-#4 = column headings
 \newcommand{\listtable}[4]{%
   \setlength{\titlecol}{\dimexpr\textwidth-#1-1.9cm-6\tabcolsep-4\arrayrulewidth\relax}%
-  {\small\setstretch{1.0}\renewcommand{\arraystretch}{1.3}\setlength{\LTpre}{0pt}%
+  {\setstretch{1.0}\renewcommand{\arraystretch}{1.3}\setlength{\LTpre}{0pt}%
   \begin{longtable}{|>{\centering\arraybackslash}p{#1}|>{\raggedright\arraybackslash}p{\titlecol}|>{\centering\arraybackslash}p{1.9cm}|}
   \hline\rowcolor{tablehead}
   \centering\arraybackslash\bfseries #2 & \centering\arraybackslash\bfseries #3 & \bfseries #4\tabularnewline\hline
@@ -122,12 +123,12 @@
 % ---------- listings ----------
 \definecolor{codegray}{gray}{0.95}
 \lstdefinestyle{code}{
-  basicstyle={\ttfamily\footnotesize\exhyphenpenalty=50\relax},
+  basicstyle={\rmfamily\normalsize\exhyphenpenalty=50\relax}, columns=fullflexible, keepspaces=true,
   backgroundcolor=\color{codegray},
   keywordstyle=\color{blue!60!black}\bfseries,
   commentstyle=\color{green!40!black}\itshape,
   stringstyle=\color{red!60!black},
-  numbers=left, numberstyle=\tiny\color{gray},
+  numbers=left, numberstyle=\normalsize\color{gray},
   breaklines=true, frame=single, framerule=0.3pt,
   showstringspaces=false, tabsize=2, captionpos=b
 }
@@ -148,7 +149,7 @@
 
 % logo helper: uses the image if the file exists, otherwise a placeholder box
 \newcommand{\logo}[3]{\IfFileExists{#1}{\includegraphics[height=#2]{#1}}{\fbox{\parbox[c][#2][c]{#2}{\centering\scriptsize [#3\\placeholder]}}}}
-\newcommand{\shot}[3]{\begin{figure}[h]\centering\IfFileExists{#1}{\includegraphics[width=0.95\textwidth]{#1}}{\fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering\small [Insert screenshot: \detokenize{#1}]}}}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\shot}[3]{\begin{figure}[H]\centering\IfFileExists{#1}{\includegraphics[width=0.95\textwidth]{#1}}{\fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering\small [Insert screenshot: \detokenize{#1}]}}}\caption{#2}\label{#3}\end{figure}}
 \newcommand{\proj}{Smart Access Control System with Real-Time Monitoring}
 \newcommand{\projcaps}{SMART ACCESS CONTROL SYSTEM WITH REAL-TIME MONITORING}
 
@@ -165,7 +166,7 @@
 \setstretch{1.15}
 \setlength{\parskip}{0pt}
 \vspace*{0.8cm}
-{\fontsize{16}{20}\selectfont\bfseries VISVESVARAYA TECHNOLOGICAL UNIVERSITY\par}
+{\fontsize{14}{18}\selectfont\bfseries VISVESVARAYA TECHNOLOGICAL UNIVERSITY\par}
 {\bfseries JNANA SANGAMA, BELAGAVI -- 590018\par}
 \vfill
 \logo{logo_vtu.png}{2.6cm}{VTU logo}\par
@@ -176,7 +177,7 @@
 \vfill
 {Submitted in partial fulfillment of the requirements for the award of the degree of\par}
 \vfill
-{\fontsize{16}{20}\selectfont\bfseries BACHELOR OF COMPUTER APPLICATIONS\par}
+{\fontsize{14}{18}\selectfont\bfseries BACHELOR OF COMPUTER APPLICATIONS\par}
 \vfill
 {Submitted by\par}
 \vspace{-0.15cm}
@@ -211,9 +212,9 @@
 \tocmark{Certificate}
 \begin{center}
 \setstretch{1.15}
-{\fontsize{15}{19}\selectfont\bfseries RAJARAJESWARI COLLEGE OF ENGINEERING}\\
-{\footnotesize\bfseries (An Autonomous Institution under Visvesvaraya Technological University, Belagavi)}\\
-{\footnotesize\bfseries \#14, Ramohalli Cross, Kumbalagodu, Mysore Road, Bengaluru -- 560074}\\
+{\fontsize{14}{18}\selectfont\bfseries RAJARAJESWARI COLLEGE OF ENGINEERING}\\
+{\bfseries (An Autonomous Institution under Visvesvaraya Technological University, Belagavi)}\\
+{\bfseries \#14, Ramohalli Cross, Kumbalagodu, Mysore Road, Bengaluru -- 560074}\\
 {\bfseries Department of Bachelor of Computer Applications}\\[0.4cm]
 \logo{logo_college.png}{2.2cm}{College logo}
 \end{center}
@@ -292,22 +293,17 @@ I declare that this project report titled \textbf{``\projcaps''}, submitted in p
 
 % ---------- Acknowledgement ----------
 \fronthead{Acknowledgement}
-{The successful completion of this project would not have been possible without the guidance, facilities and encouragement of many people, and I take this opportunity to thank them.
+{\setstretch{1.5}\raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{1.4em}
 
-I express my respectful gratitude to our Chairman, \textbf{Dr. A.C. Shanmugam}, and the management of Rajarajeswari College of Engineering for providing an excellent academic environment.
+I take great pleasure in expressing my deep sense of gratitude to my project guide \textbf{Mr. Nagarathinam, Assistant Professor, Department of Bachelor of Computer Applications,} Rajarajeswari College of Engineering, Bengaluru, for his valuable guidance and discussion throughout my project.
 
-I sincerely thank our Principal, \textbf{Dr. R. Balakrishna}, for his constant encouragement and support for student projects.
+I extend my sincere gratitude and thanks to \textbf{Dr. T Subburaj}, Head of the Department, Department of Bachelor of Computer Applications, Rajarajeswari College of Engineering, Bengaluru, for encouraging me to carry out the project work.
 
-I am grateful to \textbf{Dr. T. Subburaj}, Associate Professor and Head of the Department, for his valuable suggestions and for providing the laboratory facilities needed for this work. 
+I extend my deepest gratitude and sincere thanks to \textbf{Dr. Balakrishna R}, Principal, Rajarajeswari College of Engineering, Bengaluru, for encouraging me to carry out the project work.
 
-I express my deep gratitude to my project guide, \textbf{Mr. Nagarathinam}, Department of Computer Applications, for his guidance, patience and timely feedback at every stage of this project.
+I would like to express my special thanks to the management of Rajarajeswari College of Engineering, \textbf{Dr. A. C. Shanmugam}, Chairman, RRGI, \textbf{Sri A. C. S. Arun Kumar}, President, RRGI, and \textbf{Dr. S. Vijayanand}, Executive Director, RRGI.
 
-I thank the project coordinator, the teaching and non-teaching staff of the department, and the maintainers of the Arduino IDE, the ESP32 core, the MFRC522, ESP32Servo and WebSockets libraries, Node.js, Express.js, the ws library, better-sqlite3, SQLite and Socket.IO, whose public software was used in this project. 
-
-Finally, I thank my parents, friends and Mr. Ganesh for their constant support and motivation.\par}
-
-% \vspace{0.5cm}
-% \begin{flushright}\setstretch{1.1}\textbf{AISHWARYA J}\\\textbf{(1RR24BC001)}\end{flushright}
+I would like to express my special thanks to the teaching and non-teaching staff of the Department of Bachelor of Computer Applications for their continuous support.\par}
 
 % ---------- Abstract ----------
 \fronthead{Abstract}
@@ -419,12 +415,12 @@ An administrator uses a web dashboard to register new cards, give each card a ho
 The system has four layers (Figure~\ref{fig:arch}): the hardware layer (ESP32, RFID reader, cards, servo, LEDs, buzzer), the communication layer (WebSocket over Wi-Fi), the application layer (Node.js/Express.js backend with validation and device logic), and the presentation and data layer (web dashboard and SQLite database). The principal communication flow is:
 
 \begin{center}
-\small RFID Card $\rightarrow$ RFID Reader $\rightarrow$ ESP32 $\rightarrow$ Wi-Fi WebSocket $\rightarrow$ Node.js Backend $\rightarrow$ SQLite $\rightarrow$ Access Decision $\rightarrow$ ESP32 $\rightarrow$ Servo Motor
+RFID Card $\rightarrow$ RFID Reader $\rightarrow$ ESP32 $\rightarrow$ Wi-Fi WebSocket $\rightarrow$ Node.js Backend $\rightarrow$ SQLite $\rightarrow$ Access Decision $\rightarrow$ ESP32 $\rightarrow$ Servo Motor
 \end{center}
 
 The backend also communicates with the dashboard through REST APIs (request/response operations such as registering a card) and Socket.IO (server-pushed live events).
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=7mm]
 \node[box,text width=13.5cm] (L4) {\textbf{Presentation \& Data Layer}\\Web Dashboard (HTML5/CSS3/JS) \quad|\quad SQLite database (cards, access\_logs)};
@@ -482,8 +478,8 @@ A wired serial link is the simplest way to connect a microcontroller to a comput
 \section{Comparative Summary of Surveyed Studies}
 Table~\ref{tab:lit} summarises the sources that underpin the design. The ``Limitations'' column states each source's limitation \emph{with respect to the scope of this project}; it is not a criticism of the source's own aims.
 
-{\scriptsize\setlength{\tabcolsep}{3pt}\setstretch{1.0}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|}
+{\setlength{\tabcolsep}{3pt}\setstretch{1.0}\hyphenpenalty=50\exhyphenpenalty=50
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{2.45cm}|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{2.15cm}|}
 \caption{Comparative literature review}\label{tab:lit}\\
 \hline\rowcolor{tablehead}
 \textbf{Author \& Year} & \textbf{Title} & \textbf{Technology} & \textbf{Methodology} & \textbf{Key Findings} & \textbf{Limitations (for this project's scope)}\\\hline
@@ -538,10 +534,9 @@ Basic RFID access control prototypes, especially those built as low-cost educati
 \section{Existing Systems vs. Proposed Architecture}
 Table~\ref{tab:cmp} compares a typical basic RFID prototype with the proposed system.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Comparison between typical basic RFID prototypes and the proposed system}\label{tab:cmp}
-\small
 \renewcommand{\arraystretch}{1.25}
 \begin{tabularx}{\textwidth}{|>{\bfseries}p{3.4cm}|X|X|}
 \hline\rowcolor{tablehead}
@@ -574,10 +569,9 @@ The system uses inexpensive components and open-source software with no licence 
 The dashboard runs in an ordinary web browser and needs no technical knowledge to register a card or revoke access. The system is fail-secure, so a server fault never opens the gate by itself.
 
 \subsection{Bill of Materials}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Bill of materials: hardware components}\label{tab:hwlist}
-\small
 \begin{tabularx}{\textwidth}{|>{\raggedright}p{4.4cm}|>{\centering}p{1.1cm}|X|}
 \hline\rowcolor{tablehead}
 \textbf{Component} & \textbf{Qty} & \textbf{Purpose}\\\hline
@@ -605,10 +599,9 @@ The components were chosen for availability, low cost and library support. The E
 
 The software stack was selected so that the whole system runs locally in a single Node.js process. SQLite stores data in a single file with no separate database server, better-sqlite3 gives a simple synchronous interface, Express.js provides the REST API, the \texttt{ws} library handles the ESP32 connection and Socket.IO delivers live events to the browser.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Selected software stack}\label{tab:sw}
-\small
 \begin{tabularx}{\textwidth}{|>{\raggedright}p{4.6cm}|X|}
 \hline\rowcolor{tablehead}
 \textbf{Software} & \textbf{Purpose}\\\hline
@@ -663,10 +656,9 @@ Git & Version control\\\hline
 \section{Hardware and Software Specifications}
 Table~\ref{tab:spec} lists the main ratings of the key hardware components. The values are typical figures and should be checked against the manufacturers' data sheets.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Specifications of the main hardware components}\label{tab:spec}
-\small
 \begin{tabularx}{\textwidth}{|>{\raggedright}p{3.1cm}|X|}
 \hline\rowcolor{tablehead}
 \textbf{Component} & \textbf{Main specifications}\\\hline
@@ -710,7 +702,7 @@ On \texttt{ALLOW} the ESP32 writes the open angle (90$^\circ$) to the SG90 servo
 \subsection{Execution Lifecycle}
 Figure~\ref{fig:flow} shows the lifecycle of one access attempt from the card tap to the update of the dashboard, and Figure~\ref{fig:valid} shows the validation decisions taken by the backend.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=8mm]
 \node[term] (s) {Card presented};
@@ -727,7 +719,7 @@ Figure~\ref{fig:flow} shows the lifecycle of one access attempt from the card ta
 \caption{System workflow diagram}\label{fig:flow}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[node distance=7mm]
 \node[term] (s) {Start: \texttt{SCAN:UID} received};
@@ -764,10 +756,9 @@ The ESP32 development board is powered and programmed through its USB port. The 
 \subsection{MFRC522 Interfacing and SPI}
 The MFRC522 communicates over the Serial Peripheral Interface (SPI), a synchronous bus with a clock (SCK), master-out-slave-in (MOSI), master-in-slave-out (MISO) and a slave-select line (SS/SDA). The firmware assigns these to the GPIOs in Table~\ref{tab:pins} with \texttt{SPI.begin(18, 19, 23, 5)}.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{MFRC522 to ESP32 pin mapping}\label{tab:pins}
-\small
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline\rowcolor{tablehead}
 \textbf{MFRC522 pin} & \textbf{ESP32 pin} & \textbf{Note}\\\hline
@@ -785,10 +776,9 @@ IRQ & Not connected & Interrupt unused\\\hline
 \paragraph{Voltage and logic levels.} The MFRC522 and the ESP32 are both 3.3~V devices~\cite{mfrc522,esp32}, so the reader is powered from the 3V3 pin and its signal lines are connected directly, with no voltage divider or level shifter.
 
 \subsection{Servo, LED and Buzzer Connections}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Other peripheral connections}
-\small
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline\rowcolor{tablehead}
 \textbf{Peripheral} & \textbf{ESP32 pin} & \textbf{Notes}\\\hline
@@ -808,7 +798,7 @@ Buzzer (+) & GPIO 27 & Active buzzer\\\hline
 \subsection{Hardware Block Diagram}
 Figure~\ref{fig:hw} shows how the components are connected to the ESP32 and how the ESP32 reaches the laptop.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
@@ -834,7 +824,7 @@ Figure~\ref{fig:hw} shows how the components are connected to the ESP32 and how 
 \subsection{Component Layout and Complete Circuit Diagram}
 \textbf{Component layout.} The MFRC522 reader is mounted at the front edge of the breadboard (or on a small board at the gate post) so that cards can be tapped flat against it. The ESP32 sits on the breadboard beside it. The green and red LEDs and the buzzer are placed next to the reader, visible to the user. The servo is fixed to the prototype gate frame with its horn attached to the gate arm, and the 5~V source is placed beside it. Figure~\ref{fig:circuit} gives the complete circuit diagram.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[pin/.style={font=\scriptsize\ttfamily},rb/.style={draw,minimum width=9mm,minimum height=4mm,font=\tiny,inner sep=0pt}]
@@ -876,10 +866,9 @@ The ESP32 and the laptop communicate over the local Wi-Fi network using a WebSoc
 \subsection{Protocol}
 Messages are short text strings, one per WebSocket frame, so no extra line framing is needed.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{WebSocket message protocol}
-\small
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline\rowcolor{tablehead}
 \textbf{Direction} & \textbf{Message} & \textbf{Meaning}\\\hline
@@ -912,7 +901,7 @@ The firmware is written without blocking delays in the main loop. On every pass 
 \section{System Use Case Modeling}
 Figure~\ref{fig:usecase} shows the actors and use cases. The administrator manages cards, permissions, logs and the gate through the dashboard, the card holder scans a card, and the ESP32 gate hardware carries out the gate action.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[node distance=6mm]
@@ -943,7 +932,7 @@ Figure~\ref{fig:usecase} shows the actors and use cases. The administrator manag
 \section{Data Flow Diagrams (Level 0 and Level 1)}
 The Level~0 diagram (Figure~\ref{fig:dfd0}) shows the system as one process exchanging data with the card holder, the administrator and the gate hardware. The Level~1 diagram (Figure~\ref{fig:dfd1}) divides it into five processes (reading UIDs, validating access, controlling the gate, managing cards, and logging and monitoring) and two data stores, \texttt{cards} and \texttt{access\_logs}.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
@@ -959,7 +948,7 @@ The Level~0 diagram (Figure~\ref{fig:dfd0}) shows the system as one process exch
 \caption{Level 0 data flow diagram (context diagram)}\label{fig:dfd0}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
@@ -992,10 +981,9 @@ The Level~0 diagram (Figure~\ref{fig:dfd0}) shows the system as one process exch
 \section{Entity-Relationship and Database Schema}
 SQLite stores all data in a single file, \texttt{gate.db}, that is persistent across restarts. The \texttt{better-sqlite3} package provides a fast, synchronous API with prepared statements.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Table \texttt{cards}}
-\small
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline\rowcolor{tablehead}
 \textbf{Column} & \textbf{Type} & \textbf{Description / constraint}\\\hline
@@ -1008,10 +996,9 @@ updated\_at & TIMESTAMP & Last change time\\\hline
 \end{tabularx}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Table \texttt{access\_logs}}
-\small
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline\rowcolor{tablehead}
 \textbf{Column} & \textbf{Type} & \textbf{Description / constraint}\\\hline
@@ -1045,7 +1032,7 @@ CREATE INDEX IF NOT EXISTS idx_logs_time ON access_logs(timestamp);
 
 \textbf{Keys and constraints.} \texttt{id} is the primary key of each table. The \texttt{UNIQUE} constraint on \texttt{cards.uid} prevents the same card being registered twice and also creates an index that makes the per-scan lookup fast. The log keeps the UID as plain text, so records of unregistered or later-deleted cards are preserved. \textbf{Persistence.} Since SQLite commits to disk (write-ahead logging may be enabled for robustness), data survive restarts and power loss. \textbf{Operations.} CRUD operations: \texttt{INSERT} (register), \texttt{SELECT} (validate, list, search with \texttt{LIKE}), \texttt{UPDATE} (grant/revoke, rename) and \texttt{DELETE} (remove card).
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[ent/.style={draw,align=left,font=\small,fill=blue!6,inner sep=0pt}]
 \node[ent] (c) at (0,0) {%
@@ -1077,7 +1064,7 @@ CREATE INDEX IF NOT EXISTS idx_logs_time ON access_logs(timestamp);
 \section{Access Attempt Sequence and Real-Time Communication}
 Figure~\ref{fig:seq} shows the sequence of messages for one RFID access attempt, from the card tap to the update of the dashboard.
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}
@@ -1125,10 +1112,9 @@ The browser dashboard, protected by administrator login, has the following panel
 \item \textbf{Manual control:} \textbf{Open Gate} and \textbf{Close Gate} buttons.
 \end{itemize}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{REST API}\label{tab:api}
-\small
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline\rowcolor{tablehead}
 \textbf{Method \& path} & \textbf{Auth} & \textbf{Description}\\\hline
@@ -1145,10 +1131,9 @@ POST /api/logout & Yes & End the session\\\hline
 \end{table}
 
 \subsection{Feedback at the Gate}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{LED and buzzer feedback}
-\small
 \begin{tabularx}{\textwidth}{|>{\raggedright}p{4.2cm}|>{\raggedright}p{2.2cm}|>{\raggedright}p{1.6cm}|>{\raggedright\arraybackslash}X|}
 \hline\rowcolor{tablehead}
 \textbf{Event} & \textbf{Green LED} & \textbf{Red LED} & \textbf{Buzzer and gate}\\\hline
@@ -1320,10 +1305,9 @@ The hardware test setup consists of the assembled prototype (ESP32, MFRC522, SG9
 \section{Automated Test Results}
 The automated tests were run against the simulated ESP32 and all four passed (Table~\ref{tab:auto}). They verify the backend and the protocol; they do not exercise the physical board.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Automated end-to-end test results}\label{tab:auto}
-\small
 \begin{tabularx}{\textwidth}{|>{\raggedright}X|>{\raggedright\arraybackslash}p{2cm}|}
 \hline\rowcolor{tablehead}
 \textbf{Test} & \textbf{Result}\\\hline
@@ -1337,10 +1321,9 @@ A manual command is not reported as successful if the device never confirms it &
 \section{Hardware Verification}\label{sec:hwtest}
 The wiring of Table~\ref{tab:pins} was first tested with \texttt{esp32\_hardware\_test.ino}, which reads card UIDs and moves the servo without using Wi-Fi.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Hardware verification checklist (to be completed with observed results)}
-\small
 \begin{tabularx}{\textwidth}{|>{\raggedright}p{4.6cm}|>{\raggedright}X|>{\raggedright\arraybackslash}p{2.6cm}|}
 \hline\rowcolor{tablehead}
 \textbf{Check} & \textbf{Expected} & \textbf{Observed}\\\hline
@@ -1354,10 +1337,9 @@ Power stability & No ESP32 reset when the servo moves & [record]\\\hline
 \end{table}
 
 \section{Functional and System Test Cases}
-\begin{table}[h]
+\begin{table}[H]
 \centering
 \caption{Sample system test cases (to be filled with observed results)}\label{tab:tests}
-\small
 \begin{tabularx}{\textwidth}{|>{\raggedright}p{0.9cm}|>{\raggedright}p{4.4cm}|>{\raggedright}X|>{\raggedright\arraybackslash}p{2.4cm}|}
 \hline\rowcolor{tablehead}
 \textbf{ID} & \textbf{Scenario} & \textbf{Expected result} & \textbf{Actual}\\\hline
@@ -1418,7 +1400,7 @@ The main technical contributions are:
 \end{itemize}
 
 
-\clearpage\phantomsection\addcontentsline{toc}{chapter}{References}
+\phantomsection\addcontentsline{toc}{chapter}{References}
 \begin{thebibliography}{99}
 \bibitem{sandhu1996} R.~S. Sandhu, E.~J. Coyne, H.~L. Feinstein and C.~E. Youman, ``Role-based access control models,'' \emph{IEEE Computer}, vol.~29, no.~2, pp.~38--47, 1996.
 \bibitem{want2006} R.~Want, ``An introduction to RFID technology,'' \emph{IEEE Pervasive Computing}, vol.~5, no.~1, pp.~25--33, 2006.
@@ -1462,7 +1444,6 @@ The main technical contributions are:
 \begin{table}[H]
 \centering
 \caption{Public-domain software, source websites and modules (verify versions and licences before submission)}\label{tab:pd}
-\small
 \begin{tabularx}{\textwidth}{|>{\raggedright}p{3.2cm}|>{\raggedright}X|>{\raggedright\arraybackslash}p{3cm}|}
 \hline\rowcolor{tablehead}
 \textbf{Software} & \textbf{Source website} & \textbf{Module used}\\\hline

@@ -207,7 +207,7 @@ def centred(env, text):
 
 def cover(m):
     t = m.group(1)
-    t = re.sub(r"\\vspace\{[^}]*\}|\\centering|\\thispagestyle\{empty\}|\\setstretch\{[^}]*\}|\\setlength\{\\parskip\}\{0pt\}", "", t)
+    t = re.sub(r"\\vfill|\\vspace\*?\{[^}]*\}|\\centering|\\thispagestyle\{empty\}|\\setstretch\{[^}]*\}|\\setlength\{\\parskip\}\{0pt\}", "", t)
     out = []
     for block in re.split(r"\\par(?![a-z])", t):
         block = block.strip().strip("{}") if "\\logo" not in block else block.strip()
@@ -254,6 +254,29 @@ body = re.sub(r"\\begin\{flushright\}(.*?)\\end\{flushright\}",
               lambda m: "".join(centred("RightText", x) for x in
                                 re.sub(r"\\setstretch\{[^}]*\}", "", m.group(1)).split("\\\\")), body, flags=re.S)
 
+# acknowledgement: indented, widely spaced paragraphs
+body = re.sub(r"(\\fronthead\{Acknowledgement\})\s*\{(.*?)\\par\}",
+              lambda m: m.group(1) + "\n" + "".join(centred("Ack", p) for p in m.group(2).split("\n\n")
+                                                    if p.strip() and "setstretch" not in p), body, flags=re.S)
+
+# certificate: side-by-side minipages become a borderless table, centred lines become paragraphs
+def tex_lines(x):
+    x = re.sub(r"\\ragged(right|left)", "", x)
+    return [p.strip() for p in re.split(r"\\\\(?:\[[^\]]*\])?", x) if p.strip()]
+
+
+def side_by_side(m):
+    a, b = tex_lines(m.group(1)), tex_lines(m.group(2))
+    n = max(len(a), len(b))
+    a, b = a + [""] * (n - len(a)), b + [""] * (n - len(b))
+    return "\\begin{tabular}{ll}\n" + "".join(f"{x} & {y}\\\\\n" for x, y in zip(a, b)) + "\\end{tabular}\n\n"
+
+
+mini = r"\\begin\{minipage\}\[t\]\{[^}]*\}(.*?)\\end\{minipage\}"
+body = re.sub(mini + r"\s*\\hfill\s*" + mini, side_by_side, body, flags=re.S)
+body = re.sub(r"\\begin\{center\}(\s*\\textbf\{Signature of the Principal\}.*?)\\end\{center\}",
+              lambda m: "".join(centred("Centered", x) for x in tex_lines(m.group(1))), body, flags=re.S)
+
 # functional requirements keep their FR1, FR2 ... labels
 body = re.sub(r"\\begin\{enumerate\}\[[^\]]*label=FR[^\]]*\](.*?)\\end\{enumerate\}",
               lambda m: "".join(f"FR{n}. {x.strip()}\n\n" for n, x in enumerate(m.group(1).split("\\item")[1:], 1)),
@@ -264,8 +287,8 @@ def marker(name):
     return f"\n\n@@{name}@@\n\n"
 
 
-body = replace_command(body, "fronthead", 1, lambda t: marker("BREAK") + centred("FrontHead", r"\underline{%s}" % t.upper()))
-body = replace_command(body, "underhead", 1, lambda t: centred("FrontHead", r"\underline{%s}" % t.upper()))
+body = replace_command(body, "fronthead", 1, lambda t: marker("BREAK") + centred("FrontHead", t.upper()))
+body = replace_command(body, "underhead", 1, lambda t: centred("FrontHead", t.upper()))
 body = replace_command(body, "tocmark", 1, lambda t: marker("BREAK"))
 body = replace_command(body, "logo", 3, lambda f, h, _: "\\includegraphics[height=%s]{%s}" % (h, HERE / f))
 body = body.replace(r"\bordersfalse", marker("BODY"))
@@ -324,7 +347,7 @@ def caption_into_table(m):
 
 body = re.sub(r"\\begin\{table\}.*?\\end\{table\}", caption_into_table, body, flags=re.S)
 # "label text\\ next label" becomes separate paragraphs (Word stretches forced line breaks)
-body = re.sub(r"\\\\[ \t]*\n(?=\\textbf\{)", "\n\n", body)
+body = re.sub(r"(?m)^([^&\n]*)\\\\[ \t]*\n(?=\\textbf\{)", "\\1\n\n", body)
 # degree signs as plain text (Word shows the maths version as an empty box)
 body = body.replace(r"$^\circ$", "\u00b0").replace(r"^\circ$", "$\u00b0")
 body = simple_tables(body)
@@ -340,7 +363,7 @@ macros = "\n".join(re.findall(r"\\newcommand\{\\(?:proj|projcaps)\}.*", preamble
 FILTER = r'''
 local chapter, section, sub, appendix = 0, 0, 0, false
 local function raw(x) return pandoc.RawBlock('openxml', x) end
-local styles = {Centered='Centered', CoverBig='Cover Big', CoverMid='Cover Mid',
+local styles = {Ack='Acknowledgement Text', Centered='Centered', CoverBig='Cover Big', CoverMid='Cover Mid',
                 FrontHead='Front Head', RightText='Right Text', Caption='Caption'}
 local function walk(blocks)
   local out = pandoc.List()
@@ -364,9 +387,6 @@ local function walk(blocks)
           head:extend(title)
           b.content = head
         else b.content = title end
-        if not (chapter == 1 and not appendix and numbered) then
-          out:insert(raw('<w:p><w:r><w:br w:type="page"/></w:r></w:p>'))
-        end
       elseif numbered then
         local n = appendix and string.char(64 + chapter) or tostring(chapter)
         if b.level == 2 then section, sub = section + 1, 0; n = n .. '.' .. section
@@ -403,33 +423,35 @@ def style(sid, name, size, bold=False, align="both", before=0, after=120, line=3
             f'<w:szCs w:val="{size * 2}"/></w:rPr></w:style>')
 
 
-mono = '<w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>'
+mono = FONT  # code is in Times New Roman too
 new_styles = {
     "Normal": style("Normal", "Normal", 12).replace('<w:basedOn w:val="Normal"/>', ""),
     "BodyText": style("BodyText", "Body Text", 12),
     "FirstParagraph": style("FirstParagraph", "First Paragraph", 12),
-    "Compact": style("Compact", "Compact", 11, align="left", after=20, line=240),
-    "Heading1": style("Heading1", "heading 1", 16, True, "center", 0, 240, 240, extra='<w:keepNext/><w:outlineLvl w:val="0"/>'),
+    "Compact": style("Compact", "Compact", 12, align="left", after=20, line=240),
+    "Heading1": style("Heading1", "heading 1", 14, True, "center", 240, 240, 240, extra='<w:keepNext/><w:outlineLvl w:val="0"/>'),
     "Heading2": style("Heading2", "heading 2", 14, True, "left", 200, 120, extra='<w:keepNext/><w:outlineLvl w:val="1"/>'),
-    "Heading3": style("Heading3", "heading 3", 12, True, "left", 160, 100, extra='<w:keepNext/><w:outlineLvl w:val="2"/>'),
+    "Heading3": style("Heading3", "heading 3", 14, True, "left", 160, 100, extra='<w:keepNext/><w:outlineLvl w:val="2"/>'),
     "Centered": style("Centered", "Centered", 12, align="center", after=40, line=252),
-    "CoverBig": style("CoverBig", "Cover Big", 16, align="center", after=120, line=240),
+    "CoverBig": style("CoverBig", "Cover Big", 14, align="center", after=120, line=240),
     "CoverMid": style("CoverMid", "Cover Mid", 14, align="center", after=120, line=240),
-    "FrontHead": style("FrontHead", "Front Head", 16, True, "center", 0, 200, 240),
+    "FrontHead": style("FrontHead", "Front Head", 14, True, "center", 0, 200, 240),
     "RightText": style("RightText", "Right Text", 12, True, "right", after=0, line=240),
     "Caption": style("Caption", "caption", 12, True, "center", 120, 80, 240),
     "TableCaption": style("TableCaption", "Table Caption", 12, True, "center", 120, 80, 240, extra="<w:keepNext/>"),
     "ImageCaption": style("ImageCaption", "Image Caption", 12, True, "center", 80, 160, 240),
     "CaptionedFigure": style("CaptionedFigure", "Captioned Figure", 12, align="center", extra="<w:keepNext/>"),
     "Figure": style("Figure", "Figure", 12, align="center"),
-    "SourceCode": style("SourceCode", "Source Code", 9, align="left", after=0, line=220, font=mono),
+    "SourceCode": style("SourceCode", "Source Code", 12, align="left", after=0, line=240),
 }
 
 
-new_styles["Heading4"] = style("Heading4", "heading 4", 12, True, "left", 120, 60, extra='<w:keepNext/><w:outlineLvl w:val="3"/>')
+new_styles["AcknowledgementText"] = style("AcknowledgementText", "Acknowledgement Text", 12, align="left", after=300, line=360,
+                                          ).replace("<w:spacing", '<w:spacing')
+new_styles["Heading4"] = style("Heading4", "heading 4", 14, True, "left", 120, 60, extra='<w:keepNext/><w:outlineLvl w:val="3"/>')
 new_styles["Heading5"] = style("Heading5", "heading 5", 12, True, "left", 120, 60, extra="<w:keepNext/><w:outlineLvl w:val=\"4\"/>")
 new_styles["VerbatimChar"] = (f'<w:style w:type="character" w:styleId="VerbatimChar"><w:name w:val="Verbatim Char"/>'
-                              f'<w:rPr>{mono}<w:sz w:val="18"/></w:rPr></w:style>')
+                              f'<w:rPr>{mono}<w:sz w:val="24"/></w:rPr></w:style>')
 
 
 def fix_styles(x):
@@ -496,7 +518,7 @@ def page_field():
 
 def text_run(t, bold=False):
     b = "<w:b/>" if bold else ""
-    return f'<w:r><w:rPr>{b}<w:sz w:val="22"/></w:rPr><w:t xml:space="preserve">{t}</w:t></w:r>'
+    return f'<w:r><w:rPr>{b}<w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">{t}</w:t></w:r>'
 
 
 parts = {
